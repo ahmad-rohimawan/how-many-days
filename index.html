@@ -113,7 +113,6 @@
     .event-card .countdown .word { font-size: 20px; overflow-wrap: anywhere; }
     .event-card > .event-actions { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; }
     .event-card .event-actions .btn.danger { margin-left: 0; }
-    .event-card > .handle-form { grid-column: 1 / -1; grid-row: 2; }
   }
 
 
@@ -249,14 +248,6 @@
   .event-actions .btn:not(.primary):hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
   .event-actions .btn.danger { color: var(--danger); margin-left: auto; }
   .event-actions .btn.danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
-
-  .handle-form {
-    margin-top: 14px; padding-top: 14px;
-    border-top: 1px solid var(--border);
-    display: grid; gap: 8px;
-  }
-  .handle-form .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .handle-form input { max-width: 220px; }
 
   .empty { text-align: center; padding: 40px 20px; }
   .empty p { margin: 0; font-size: 18px; font-weight: 600; }
@@ -461,9 +452,7 @@ var I18N = {
     empty_hint: 'Isi formulir di atas untuk mulai menghitung hari.',
     empty_archived: 'Semua item sudah diarsipkan. Tambah item baru di formulir atas.',
     archive: 'Arsip ({n})', archive_last: 'Tanggal terakhir: {d}',
-    btn_handled: 'Sudah ditangani', btn_edit: 'Ubah', btn_delete: 'Hapus', btn_restore: 'Kembalikan',
-    handle_label: 'Tanggal Berikutnya?', btn_ok: 'Simpan',
-    handle_hint: 'Isi untuk memindahkan item ke tanggal itu. Kosongkan untuk mengarsipkan item ini.',
+    btn_handled: 'Sudah ditangani', btn_done: 'Selesai', btn_edit: 'Ubah', btn_delete: 'Hapus', btn_restore: 'Kembalikan',
     every_monthly: 'Setiap bulan', every_yearly: 'Setiap tahun',
     rel_today: 'Hari ini', rel_tomorrow: 'Besok', rel_left: '{n} hari lagi', rel_over: 'Terlewat {n} hari', rel_over1: 'Terlewat {n} hari',
     cd_left_unit: ' hari lagi', cd_over_pre: 'Terlewat ', cd_over_suf: ' hari', cd_over_suf1: ' hari',
@@ -482,10 +471,7 @@ var I18N = {
     m_nostorage: 'Penyimpanan browser tidak tersedia, data tidak akan tersimpan.',
     m_due: 'Jatuh pada {d} ({rel})',
     m_handled_next: '"{name}" ditangani. Berikutnya: {d} ({rel})',
-    m_hdate_bad: 'Tanggal tidak valid.',
-    m_hdate_past: 'Tanggal berikutnya tidak boleh sebelum hari ini.',
-    m_archived: '"{name}" ditangani dan dipindahkan ke arsip.',
-    m_moved: '"{name}" dipindah ke {d} ({rel})',
+    m_archived: '"{name}" selesai dan dipindahkan ke arsip.',
     m_restored: 'Item dikembalikan dari arsip.',
     m_deleted: 'Item dihapus.',
     c_delete: 'Menghapus item "{name}" tidak bisa dibatalkan.',
@@ -543,9 +529,7 @@ var I18N = {
     empty_hint: 'Fill in the form above to start counting days.',
     empty_archived: 'All items are archived. Add a new item in the form above.',
     archive: 'Archive ({n})', archive_last: 'Last date: {d}',
-    btn_handled: 'Mark as handled', btn_edit: 'Edit', btn_delete: 'Delete', btn_restore: 'Restore',
-    handle_label: 'Next Date?', btn_ok: 'Save',
-    handle_hint: 'Fill in to move the item to that date. Leave empty to archive this item.',
+    btn_handled: 'Mark as handled', btn_done: 'Done', btn_edit: 'Edit', btn_delete: 'Delete', btn_restore: 'Restore',
     every_monthly: 'Every month', every_yearly: 'Every year',
     rel_today: 'Today', rel_tomorrow: 'Tomorrow', rel_left: '{n} days left', rel_over: 'Overdue by {n} days', rel_over1: 'Overdue by {n} day',
     cd_left_unit: ' days left', cd_over_pre: 'Overdue by ', cd_over_suf: ' days', cd_over_suf1: ' day',
@@ -564,10 +548,7 @@ var I18N = {
     m_nostorage: 'Browser storage is not available, so data will not be saved.',
     m_due: 'Due on {d} ({rel})',
     m_handled_next: '"{name}" handled. Next: {d} ({rel})',
-    m_hdate_bad: 'Invalid date.',
-    m_hdate_past: 'The next date cannot be before today.',
-    m_archived: '"{name}" handled and moved to the archive.',
-    m_moved: '"{name}" moved to {d} ({rel})',
+    m_archived: '"{name}" done and moved to the archive.',
     m_restored: 'Item restored from the archive.',
     m_deleted: 'Item deleted.',
     c_delete: 'Deleting item "{name}" cannot be undone.',
@@ -777,7 +758,7 @@ function newId() {
 }
 
 /* ============ State & DOM helpers ============ */
-var state = { events: [], editingId: null, handle: null, sig: '', undo: [] };
+var state = { events: [], editingId: null, sig: '', undo: [] };
 var UNDO_MAX = 30;
 var $ = function (id) { return document.getElementById(id); };
 
@@ -818,7 +799,6 @@ function onUndo() {
   if (!saveEvents(list)) return fail(msg, t('m_savefail'));
   state.undo.pop();
   state.events = list;
-  state.handle = null;
   if (state.editingId && !findEvent(state.editingId)) resetForm();
   render();
   setMsg(msg, t('m_undone'), 'ok');
@@ -971,40 +951,12 @@ function buildCard(it) {
   li.appendChild(top);
 
   var act = el('div', 'event-actions');
-  act.appendChild(button(t('btn_handled'), 'primary', function () { onHandled(ev.id); }));
+  act.appendChild(button(t(ev.repeat === 'none' ? 'btn_done' : 'btn_handled'), 'primary', function () { onHandled(ev.id); }));
   act.appendChild(button(t('btn_edit'), '', function () { startEdit(ev.id); }));
   act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
   li.appendChild(act);
 
-  if (state.handle && state.handle.id === ev.id && ev.repeat === 'none') li.appendChild(buildHandlePanel(ev));
   return li;
-}
-
-function buildHandlePanel(ev) {
-  var f = el('form', 'handle-form');
-  f.noValidate = true;
-  var inputId = 'h-' + ev.id;
-  var lab = el('label', null, t('handle_label'));
-  lab.htmlFor = inputId;
-  var inp = document.createElement('input');
-  inp.type = 'date'; inp.id = inputId; inp.min = '1900-01-01'; inp.max = '2200-12-31';
-  inp.value = state.handle.value || '';
-  inp.addEventListener('input', function () { if (state.handle) state.handle.value = inp.value; });
-  var row = el('div', 'row');
-  var ok = el('button', 'btn small primary', t('btn_ok')); ok.type = 'submit';
-  var no = el('button', 'btn small', t('btn_cancel')); no.type = 'button';
-  no.addEventListener('click', function () { state.handle = null; render(); });
-  row.appendChild(inp); row.appendChild(ok); row.appendChild(no);
-  var hint = el('p', 'hint', t('handle_hint'));
-  var err = el('p', 'msg', ''); err.setAttribute('role', 'alert');
-  var wh = makeWheel(inp);
-  f.appendChild(lab); f.appendChild(wh); f.appendChild(row); f.appendChild(hint); f.appendChild(err);
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    onHandleSubmit(ev.id, inp.value, err);
-  });
-  setTimeout(function () { wh.start(); inp.focus(); }, 0);
-  return f;
 }
 
 function buildArchiveItem(ev) {
@@ -1032,9 +984,9 @@ var TOUR = {
     { sel: '.chips', t: 'Kategori', b: 'Pilih salah satu saran, atau tekan + Kustom untuk menulis sendiri. Kategori buatanmu tersimpan dan muncul sebagai pilihan berikutnya. Boleh dikosongkan.' },
     { sel: '#f-submit', t: 'Simpan', b: 'Tekan Simpan Item. Item langsung masuk daftar di bawah, diurutkan dari tanggal yang paling dekat.' },
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
-    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
+    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Sudah ditangani atau Selesai', b: 'Untuk item berulang, tombol Sudah ditangani memindahkan tanggalnya ke kemunculan berikutnya. Untuk item sekali, tombol Selesai langsung memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
     { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Salah klik?', b: 'Setelah ada perubahan, tombol Kembalikan muncul di samping jumlah item. Klik untuk mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup). Tombol Simpan di sebelahnya menghapus riwayat itu.' },
-    { sel: '#archive', alt: '.list-head', t: 'Arsip', b: 'Item sekali yang kamu kosongkan tanggalnya saat menekan Sudah ditangani dipindahkan ke sini, bukan dihapus. Bagian ini baru muncul setelah ada item yang diarsipkan. Buka dengan menekan judulnya, lalu Kembalikan untuk memunculkannya lagi di daftar, atau Hapus untuk membuangnya.' },
+    { sel: '#archive', alt: '.list-head', arch: true, t: 'Arsip', b: 'Item sekali yang kamu tandai Selesai dipindahkan ke sini, bukan dihapus. Bagian ini baru muncul setelah ada item yang diarsipkan. Buka dengan menekan judulnya, lalu Kembalikan untuk memunculkannya lagi di daftar, atau Hapus untuk membuangnya.' },
     { sel: '#backup-title', up: '.card', t: 'Cadangan data', b: 'Data hanya tersimpan di browser ini. Ekspor ke JSON secara berkala, dan impor kembali jika berpindah browser atau perangkat.' },
     { sel: '.ctrl', t: 'Bahasa dan tema', b: 'Ganti EN atau ID di sini, serta mode gelap atau terang. Tombol i ini membuka panduan lagi kapan saja.' }
   ],
@@ -1045,15 +997,16 @@ var TOUR = {
     { sel: '.chips', t: 'Category', b: 'Pick a suggestion, or press + Custom to write your own. Categories you create are remembered and shown as choices next time. Optional.' },
     { sel: '#f-submit', t: 'Save', b: 'Press Save Item. It appears in the list below, sorted from the nearest date.' },
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
-    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
+    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Mark as handled or Done', b: 'On a repeating item, Mark as handled moves it to its next occurrence. On a one-time item, Done moves it straight to the Archive. Edit and Delete are next to it.' },
     { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Clicked by mistake?', b: 'Once you change something, an Undo button appears next to the item count. It reverses the last change, one step at a time (up to 30 steps, while the page stays open). Keep next to it clears that history.' },
-    { sel: '#archive', alt: '.list-head', t: 'Archive', b: 'A one-time item you leave without a new date when pressing Mark as handled is moved here instead of being deleted. This section only appears once something is archived. Press its title to open it, then Restore to bring the item back to the list, or Delete to remove it.' },
+    { sel: '#archive', alt: '.list-head', arch: true, t: 'Archive', b: 'A one-time item you mark Done is moved here instead of being deleted. This section only appears once something is archived. Press its title to open it, then Restore to bring the item back to the list, or Delete to remove it.' },
     { sel: '#backup-title', up: '.card', t: 'Data backup', b: 'Data is stored only in this browser. Export to JSON regularly, and import it back if you switch browser or device.' },
     { sel: '.ctrl', t: 'Language and theme', b: 'Switch EN or ID here, and dark or light mode. The i button opens this guide again any time.' }
   ]
 };
-var tour = { i: 0, open: false, hl: null, formWas: false, demo: null, tools: false };
+var tour = { i: 0, open: false, hl: null, formWas: false, demo: null, tools: false, arch: null };
 function tourTarget(st) {
+  if (st.arch && tour.arch) return tour.arch;
   if (st.tools && tour.tools) return document.querySelector('.list-tools');
   var e = (st.demo && tour.demo && st.sel === '#list-root') ? tour.demo : document.querySelector(st.sel);
   if (e && st.up) e = e.closest(st.up) || e;
@@ -1088,6 +1041,24 @@ function tourToolsOff() {
   ['undo-btn', 'keep-btn'].forEach(function (id) { $(id).inert = false; });
   updateUndoBtn();
 }
+// Pratinjau bagian Arsip saat belum ada item terarsip.
+function tourArchOn() {
+  tourArchOff();
+  if (!$('archive').hidden) return;
+  var tn = dayNum(todayParts());
+  var ev = { id: 'demo-arch', name: t('tour_demo_name'), date: toISO(fromDayNum(tn + 5)), category: CATS[lang][CATS.id.indexOf('Tagihan')], repeat: 'none', handled: null, archived: true };
+  var d = el('details', 'archive');
+  d.open = true;
+  d.setAttribute('aria-hidden', 'true');
+  d.inert = true;
+  d.appendChild(el('summary', null, t('archive', { n: 1 }) + ' \u00B7 ' + t('tour_demo_label')));
+  var ul = el('ul', 'events');
+  ul.appendChild(buildArchiveItem(ev));
+  d.appendChild(ul);
+  $('archive').parentNode.insertBefore(d, $('archive'));
+  tour.arch = d;
+}
+function tourArchOff() { if (tour.arch) { tour.arch.remove(); tour.arch = null; } }
 function tourDemoOff() { if (tour.demo) { tour.demo.remove(); tour.demo = null; } }
 function tourClearHl() { if (tour.hl) { tour.hl.classList.remove('tour-hl'); tour.hl = null; } }
 function tourShow() {
@@ -1104,6 +1075,7 @@ function tourShow() {
   steps.forEach(function (_, k) { dots.appendChild(el('i', k === tour.i ? 'on' : '')); });
   tourClearHl();
   if (st.demo) tourDemoOn(); else tourDemoOff();
+  if (st.arch) tourArchOn(); else tourArchOff();
   if (st.tools && !state.undo.length) tourToolsOn(); else tourToolsOff();
   if (['#f-name', '.wheel', '.seg', '.chips', '#f-submit'].indexOf(st.sel) !== -1) setFormOpen(true);
   var tg = tourTarget(st);
@@ -1123,6 +1095,7 @@ function tourOpen() {
 function tourClose() {
   tour.open = false;
   tourDemoOff();
+  tourArchOff();
   tourToolsOff();
   if (!tour.formWas && !state.editingId) setFormOpen(false);
   $('tour').hidden = true;
@@ -1562,8 +1535,14 @@ function onHandled(id) {
   if (!ev) return;
   var msg = $('form-msg');
   if (ev.repeat === 'none') {
-    state.handle = { id: id, value: '' };
+    var okA = mutate(function (list) {
+      return list.map(function (x) {
+        return x.id === id ? { id: x.id, name: x.name, date: x.date, category: x.category, repeat: 'none', handled: null, archived: true } : x;
+      });
+    });
+    if (!okA) return fail(msg, t('m_savefail'));
     render();
+    setMsg(msg, t('m_archived', { name: ev.name }), 'ok');
     return;
   }
   var tn = dayNum(todayParts());
@@ -1580,36 +1559,6 @@ function onHandled(id) {
   var nx = describe(updated, tn);
   render();
   setMsg(msg, t('m_handled_next', { name: ev.name, d: formatLong(nx.occ), rel: relText(nx.diff).toLowerCase() }), 'ok');
-}
-
-function onHandleSubmit(id, value, errNode) {
-  var msg = $('form-msg');
-  var ev = findEvent(id);
-  if (!ev) { state.handle = null; render(); return; }
-  var tn = dayNum(todayParts());
-  var archive = value === '';
-  if (!archive) {
-    var p = parseISO(value);
-    if (!p) return setMsg(errNode, t('m_hdate_bad'), 'err');
-    if (dayNum(p) < tn) return setMsg(errNode, t('m_hdate_past'), 'err');
-  }
-  var ok = mutate(function (list) {
-    return list.map(function (x) {
-      if (x.id !== id) return x;
-      return archive
-        ? { id: x.id, name: x.name, date: x.date, category: x.category, repeat: 'none', handled: null, archived: true }
-        : { id: x.id, name: x.name, date: value, category: x.category, repeat: 'none', handled: null, archived: false };
-    });
-  });
-  if (!ok) return setMsg(errNode, t('m_savefail'), 'err');
-  state.handle = null;
-  render();
-  if (archive) {
-    setMsg(msg, t('m_archived', { name: ev.name }), 'ok');
-  } else {
-    var np = parseISO(value);
-    setMsg(msg, t('m_moved', { name: ev.name, d: formatLong(np), rel: relText(dayNum(np) - tn).toLowerCase() }), 'ok');
-  }
 }
 
 function onRestore(id) {
@@ -1650,7 +1599,6 @@ function onDelete(id) {
     var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
     if (!ok) return fail($('form-msg'), t('m_savefail'));
     if (state.editingId === id) resetForm();
-    if (state.handle && state.handle.id === id) state.handle = null;
     render();
     setMsg($('form-msg'), t('m_deleted'), 'ok');
   });
@@ -1707,7 +1655,6 @@ function onImportFile(file) {
       if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
       pushUndo(before);
       state.events = res.events;
-      state.handle = null;
       resetForm();
       render();
       setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
