@@ -820,6 +820,8 @@ function updateUndoLabels() {
   $('keep-btn').textContent = t('btn_keep');
 }
 function updateUndoBtn() {
+  /* Daftar kosong: tidak ada yang perlu dikembalikan, riwayat dibersihkan. */
+  if (state.events.length === 0) state.undo = [];
   var b = $('undo-btn'), n = state.undo.length;
   b.hidden = n === 0;
   b.title = t('undo_title');
