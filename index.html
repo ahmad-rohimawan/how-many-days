@@ -181,7 +181,7 @@
   .event-main { min-width: 0; flex: 1; }
   .event-title { font-size: 18px; font-weight: 600; margin: 0 0 4px; overflow-wrap: anywhere; }
   .event-meta { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-  .chip {
+  .cat-tag {
     display: inline-block;
     margin-top: 8px;
     padding: 1px 10px;
@@ -797,7 +797,7 @@ function buildCard(it) {
   var main = el('div', 'event-main');
   main.appendChild(el('h3', 'event-title', ev.name));
   main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (repeatLabel(ev.repeat) ? ' \u00B7 ' + repeatLabel(ev.repeat) : '')));
-  if (ev.category) main.appendChild(el('span', 'chip', ev.category));
+  if (ev.category) main.appendChild(el('span', 'cat-tag', ev.category));
   top.appendChild(main);
 
   var cd = el('p', 'countdown');
