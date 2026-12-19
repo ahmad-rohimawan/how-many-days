@@ -172,6 +172,7 @@
   /* List */
   .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 0 12px; }
   .list-head h2 { margin: 0; }
+  .list-tools { display: flex; align-items: baseline; gap: 14px; }
   .count-total { color: var(--muted); font-size: 14px; }
   ul.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .event-card { padding: 16px 18px; border-left: 4px solid var(--accent); }
@@ -283,7 +284,7 @@
 
   <div class="list-head">
     <h2 data-i18n="h_events">Item</h2>
-    <span class="count-total" id="count-total"></span>
+    <span class="list-tools"><button type="button" class="link-btn" id="undo-btn" hidden></button><span class="count-total" id="count-total"></span></span>
   </div>
   <div id="list-root"></div>
 
@@ -359,6 +360,7 @@ var I18N = {
     rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
     lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
+    btn_undo: 'Urungkan', m_undone: 'Perubahan terakhir diurungkan.',
     btn_save: 'Simpan Item', btn_save_edit: 'Simpan Perubahan', btn_cancel: 'Batal',
     h_events: 'Item', count: '{n} item', count1: '{n} item',
     empty_title: 'Tambah item pertamamu',
@@ -435,6 +437,7 @@ var I18N = {
     rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
     lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
+    btn_undo: 'Undo', m_undone: 'Last change undone.',
     btn_save: 'Save Item', btn_save_edit: 'Save Changes', btn_cancel: 'Cancel',
     h_events: 'Items', count: '{n} items', count1: '{n} item',
     empty_title: 'Add your first item',
@@ -675,7 +678,8 @@ function newId() {
 }
 
 /* ============ State & DOM helpers ============ */
-var state = { events: [], editingId: null, handle: null, sig: '' };
+var state = { events: [], editingId: null, handle: null, sig: '', undo: [] };
+var UNDO_MAX = 30;
 var $ = function (id) { return document.getElementById(id); };
 
 function el(tag, cls, text) {
@@ -696,9 +700,34 @@ function findEvent(id) {
 function mutate(fn) {
   var list = loadEvents();
   var next = fn(list);
+  var snap = JSON.stringify(list);
   if (!saveEvents(next)) return false;
+  pushUndo(snap);
   state.events = next;
   return true;
+}
+// Riwayat perubahan (hanya di memori, hilang saat halaman ditutup atau dimuat ulang).
+function pushUndo(snap) {
+  state.undo.push(snap);
+  if (state.undo.length > UNDO_MAX) state.undo.shift();
+}
+function onUndo() {
+  var msg = $('form-msg');
+  if (!state.undo.length) return;
+  var snap = state.undo[state.undo.length - 1], list;
+  try { list = JSON.parse(snap); } catch (e) { return fail(msg, t('m_savefail')); }
+  if (!saveEvents(list)) return fail(msg, t('m_savefail'));
+  state.undo.pop();
+  state.events = list;
+  state.handle = null;
+  if (state.editingId && !findEvent(state.editingId)) resetForm();
+  render();
+  setMsg(msg, t('m_undone'), 'ok');
+}
+function updateUndoBtn() {
+  var b = $('undo-btn'), n = state.undo.length;
+  b.hidden = n === 0;
+  b.textContent = t('btn_undo') + (n > 1 ? ' (' + n + ')' : '');
 }
 
 /* ============ Teks statis sesuai bahasa ============ */
@@ -743,6 +772,7 @@ function setLang(next) {
 function repeatLabel(r) { return r === 'monthly' ? t('every_monthly') : r === 'yearly' ? t('every_yearly') : ''; }
 
 function render() {
+  updateUndoBtn();
   var tn = dayNum(todayParts());
   var active = [], archived = [];
   state.events.forEach(function (ev) {
@@ -1394,7 +1424,9 @@ function onImportFile(file) {
     if (current > 0 && !window.confirm(t('i_confirm', { cur: current, n: res.events.length }))) {
       return setMsg(msg, t('i_cancelled'), '');
     }
+    var before = JSON.stringify(state.events);
     if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
+    pushUndo(before);
     state.events = res.events;
     state.handle = null;
     resetForm();
@@ -1421,6 +1453,7 @@ function init() {
     onImportFile(f);
     e.target.value = '';
   });
+  $('undo-btn').addEventListener('click', onUndo);
   $('lang-btn').addEventListener('click', function () { setLang(lang === 'en' ? 'id' : 'en'); });
   $('theme-btn').addEventListener('click', function () { setTheme(theme === 'dark' ? 'light' : 'dark'); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
