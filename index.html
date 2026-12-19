@@ -46,7 +46,8 @@
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
   header h1 { flex: 1; min-width: 0; }
   header { flex-wrap: wrap; }
-  .clock { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 4px 0 12px; line-height: 1.4; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .clock { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 4px 0 12px; line-height: 1.4; color: #fff; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  :root[data-theme="light"] .clock { color: var(--text); }
   .clock span + span::before { content: "\00B7"; margin-right: 8px; }
   .ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
   .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
