@@ -12,7 +12,7 @@
 Due dates are scattered: a vehicle tax here, a document renewal there, a birthday somewhere else. This page keeps them in one list and answers one question: how many days left? No account, no server, no install.
 
 ## Features
-- **Events.** Add, edit and delete events with a name (max 80 characters), a date, a category (free text, with suggestions from categories you already used, max 40 characters) and a repeat rule (none, monthly, yearly).
+- **Events.** Add, edit and delete items (bills, validity dates, birthdays, anything with a date) with a name (max 80 characters), a date, a category (tap a suggested chip, reuse one you made before, or type your own, max 40 characters) and a repeat rule (none, monthly, yearly).
 - **Countdown.** The list is sorted from the nearest date and shows "12 days left", "Tomorrow" or "Today". Days left is the calendar-day difference between the event date and today, in the device time zone. Repeating events use their next occurrence.
 - **Overdue.** Non-repeating events whose date has passed appear at the top as "Overdue by X days".
 - **Month-end rules.** A monthly event on the 29th-31st falls on the last day of shorter months. A yearly 29 February falls on 28 February in non-leap years.
@@ -37,7 +37,7 @@ Sample data, English interface.
 ## Quick start
 1. Download `index.html`.
 2. Open it in a normal browser (Chrome, Edge, Safari, Firefox).
-3. Fill in the form and press **Save event**.
+3. Fill in the form and press **Save Item**.
 
 No install, no build step, no server, no account.
 

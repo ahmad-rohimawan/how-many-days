@@ -12,7 +12,7 @@
 Tanggal jatuh tempo tersebar di mana-mana: pajak kendaraan di satu tempat, perpanjangan dokumen di tempat lain, ulang tahun di tempat lain lagi. Halaman ini mengumpulkannya dalam satu daftar dan menjawab satu pertanyaan: tinggal berapa hari lagi? Tanpa akun, tanpa server, tanpa instalasi.
 
 ## Fitur
-- **Acara.** Tambah, ubah, dan hapus acara dengan nama (maksimal 80 karakter), tanggal, kategori (teks bebas, dengan saran dari kategori yang pernah dipakai, maksimal 40 karakter), dan pengulangan (tidak ada, bulanan, tahunan).
+- **Item.** Tambah, ubah, dan hapus item (tagihan, masa berlaku, ulang tahun, apa pun yang punya tanggal) dengan nama (maksimal 80 karakter), tanggal, kategori (pilih chip saran, pakai kategori yang pernah dibuat, atau ketik sendiri, maksimal 40 karakter), dan pengulangan (tidak ada, bulanan, tahunan).
 - **Hitung mundur.** Daftar diurutkan dari tanggal terdekat dan menampilkan "12 hari lagi", "Besok", atau "Hari ini". Sisa hari adalah selisih hari kalender antara tanggal acara dan hari ini, menurut zona waktu perangkat. Acara berulang memakai kemunculan berikutnya.
 - **Terlewat.** Acara tanpa pengulangan yang tanggalnya sudah lewat tampil di bagian atas sebagai "Terlewat X hari".
 - **Aturan akhir bulan.** Acara bulanan tanggal 29-31 jatuh di hari terakhir pada bulan yang lebih pendek. Acara tahunan 29 Februari jatuh pada 28 Februari di tahun non kabisat.
@@ -37,7 +37,7 @@ Data contoh, tampilan berbahasa Inggris.
 ## Cara pakai
 1. Unduh `index.html`.
 2. Buka di browser biasa (Chrome, Edge, Safari, Firefox).
-3. Isi formulir lalu klik **Simpan acara**.
+3. Isi formulir lalu klik **Simpan Item**.
 
 Tanpa instalasi, tanpa proses build, tanpa server, tanpa akun.
 

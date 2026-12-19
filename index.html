@@ -45,6 +45,9 @@
   .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   header h1 { flex: 1; min-width: 0; }
+  .clock { flex: none; text-align: right; line-height: 1.25; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .clock b { display: block; color: var(--text); font-size: 15px; font-weight: 600; }
+  @media (max-width: 560px) { header { flex-wrap: wrap; } .clock { order: 5; flex-basis: 100%; text-align: left; display: flex; gap: 8px; align-items: baseline; } .clock b { display: inline; } }
   .ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
   .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
   .lang { width: 68px; padding: 3px; display: flex; }
@@ -76,6 +79,27 @@
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field.full { grid-column: 1 / -1; }
 
+
+  /* Pilihan pengulangan (segmen) */
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 3px; border: 1px solid var(--tg-line); border-radius: 12px; background: var(--tg-bg); }
+  .seg button { min-height: 38px; padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--tg-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+  .seg button[aria-checked="true"] { background: var(--tg-on-bg); color: var(--tg-on-ink); }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .seg-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .seg button { transition: none; } }
+
+
+  /* Kategori (chip) */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 36px; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip.add { border-style: dashed; color: var(--muted); }
+  .chip.add[aria-pressed="true"] { border-style: solid; color: var(--on-accent); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cat-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .chip { transition: none; } }
+
   /* Roda tanggal (gulir) */
   .wheel { position: relative; display: grid; grid-template-columns: 1fr 2fr 1.2fr; height: 180px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .wheel::before { content: ""; position: absolute; left: 6px; right: 6px; top: 71px; height: 36px; border-radius: 9px; background: rgba(127,127,127,.20); pointer-events: none; }
@@ -86,6 +110,11 @@
   .wcol:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 10px; }
   .witem { height: 36px; line-height: 36px; text-align: center; font-size: 19px; font-weight: 500; scroll-snap-align: center; scroll-snap-stop: always; opacity: 0; user-select: none; -webkit-user-select: none; white-space: nowrap; }
   .wheel.unset .witem.sel { color: var(--muted); }
+  .field-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .link-btn { background: none; border: 0; padding: 6px 4px; min-height: 32px; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; border-radius: 6px; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .link-btn { min-height: 44px; padding: 10px 8px; } }
   .wheel-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
   @media (prefers-reduced-motion: reduce) { .wcol { scroll-behavior: auto; } }
   label, .label { font-size: 14px; font-weight: 600; }
@@ -202,6 +231,7 @@
   <header>
     <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
     <h1 data-i18n="app_title">How Many Days?</h1>
+    <div class="clock" id="clock"><b id="clock-time"></b><span id="clock-date"></span></div>
     <div class="ctrl">
       <button type="button" class="lang" id="lang-btn" data-i18n-aria="lang_group" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
       <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
@@ -212,17 +242,20 @@
   <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript. / This app requires JavaScript.</p></noscript>
 
   <section class="panel" aria-labelledby="form-title">
-    <h2 id="form-title">Tambah acara</h2>
+    <h2 id="form-title">Tambah Item</h2>
     <form id="event-form" class="event-form" novalidate>
       <div class="field full">
-        <label for="f-name" data-i18n="lbl_name">Nama acara</label>
-        <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Ulang tahun Ibu" required>
+        <label for="f-name" data-i18n="lbl_name">Nama Item</label>
+        <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Tagihan listrik" required>
       </div>
       <div class="field full">
-        <label for="f-date" data-i18n="lbl_date">Tanggal</label>
+        <div class="field-head">
+          <label for="f-date" data-i18n="lbl_date">Tanggal</label>
+          <button type="button" class="link-btn" id="f-today" data-i18n="btn_today">Hari ini</button>
+        </div>
         <input id="f-date" name="date" type="date" min="1900-01-01" max="2200-12-31" required>
       </div>
-      <div class="field">
+      <div class="field full">
         <label for="f-repeat" data-i18n="lbl_repeat">Pengulangan</label>
         <select id="f-repeat" name="repeat">
           <option value="none" data-i18n="rep_none">Tidak ada</option>
@@ -232,12 +265,12 @@
       </div>
       <div class="field full">
         <label for="f-cat"><span data-i18n="lbl_cat">Kategori</span> <span class="hint" data-i18n="optional">(opsional)</span></label>
-        <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" data-i18n-ph="ph_cat" placeholder="Contoh: Keluarga">
+        <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" data-i18n-ph="ph_cat" placeholder="Ketik kategori sendiri">
         <datalist id="cat-list"></datalist>
       </div>
       <p class="sensitive" data-i18n="sensitive">Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.</p>
       <div class="actions">
-        <button type="submit" class="btn primary" id="f-submit">Simpan acara</button>
+        <button type="submit" class="btn primary" id="f-submit">Simpan Item</button>
         <button type="button" class="btn" id="f-cancel" data-i18n="btn_cancel" hidden>Batal</button>
       </div>
     </form>
@@ -245,7 +278,7 @@
   </section>
 
   <div class="list-head">
-    <h2 data-i18n="h_events">Acara</h2>
+    <h2 data-i18n="h_events">Item</h2>
     <span class="count-total" id="count-total"></span>
   </div>
   <div id="list-root"></div>
@@ -256,8 +289,8 @@
   </details>
 
   <section class="panel" aria-labelledby="backup-title" style="margin-top:28px">
-    <h2 id="backup-title" data-i18n="backup_title">Cadangan data</h2>
-    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
+    <h2 id="backup-title" data-i18n="backup_title">Cadangan Data Saya</h2>
+    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
     <div class="backup-actions">
       <button type="button" class="btn" id="btn-export" data-i18n="btn_export">Ekspor ke JSON</button>
       <button type="button" class="btn" id="btn-import" data-i18n="btn_import">Impor dari JSON</button>
@@ -289,6 +322,10 @@ var MONTHS = {
   id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 };
+var CATS = {
+  id: ['Tagihan', 'Cicilan', 'Langganan', 'Pajak', 'Dokumen', 'Asuransi', 'Ulang Tahun', 'Keluarga', 'Kesehatan', 'Pekerjaan'],
+  en: ['Bills', 'Installments', 'Subscriptions', 'Taxes', 'Documents', 'Insurance', 'Birthdays', 'Family', 'Health', 'Work']
+};
 var DAYS = {
   id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -301,35 +338,35 @@ var I18N = {
     app_title: 'Berapa Hari Lagi?',
     contact_lead: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
     privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
-    form_add: 'Tambah acara', form_edit: 'Ubah acara',
-    lbl_name: 'Nama acara', ph_name: 'Contoh: Ulang tahun Ibu',
-    lbl_date: 'Tanggal', lbl_repeat: 'Pengulangan',
+    form_add: 'Tambah Item', form_edit: 'Ubah Item',
+    lbl_name: 'Nama Item', ph_name: 'Contoh: Tagihan listrik',
+    lbl_date: 'Tanggal', btn_today: 'Hari ini', lbl_repeat: 'Pengulangan',
     rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
-    lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Contoh: Keluarga',
+    lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
-    btn_save: 'Simpan acara', btn_save_edit: 'Simpan perubahan', btn_cancel: 'Batal',
-    h_events: 'Acara', count: '{n} acara', count1: '{n} acara',
-    empty_title: 'Tambah acara pertamamu',
+    btn_save: 'Simpan Item', btn_save_edit: 'Simpan Perubahan', btn_cancel: 'Batal',
+    h_events: 'Item', count: '{n} item', count1: '{n} item',
+    empty_title: 'Tambah item pertamamu',
     empty_hint: 'Isi formulir di atas untuk mulai menghitung hari.',
-    empty_archived: 'Semua acara sudah diarsipkan. Tambah acara baru di formulir atas.',
+    empty_archived: 'Semua item sudah diarsipkan. Tambah item baru di formulir atas.',
     archive: 'Arsip ({n})', archive_last: 'Tanggal terakhir: {d}',
     btn_handled: 'Sudah ditangani', btn_edit: 'Ubah', btn_delete: 'Hapus', btn_restore: 'Kembalikan',
-    handle_label: 'Tanggal berikutnya?', btn_ok: 'Simpan',
-    handle_hint: 'Isi untuk memindahkan acara ke tanggal itu. Kosongkan untuk mengarsipkan acara ini.',
+    handle_label: 'Tanggal Berikutnya?', btn_ok: 'Simpan',
+    handle_hint: 'Isi untuk memindahkan item ke tanggal itu. Kosongkan untuk mengarsipkan item ini.',
     every_monthly: 'Setiap bulan', every_yearly: 'Setiap tahun',
     rel_today: 'Hari ini', rel_tomorrow: 'Besok', rel_left: '{n} hari lagi', rel_over: 'Terlewat {n} hari', rel_over1: 'Terlewat {n} hari',
     cd_left_unit: ' hari lagi', cd_over_pre: 'Terlewat ', cd_over_suf: ' hari', cd_over_suf1: ' hari',
-    backup_title: 'Cadangan data',
-    backup_hint: 'Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.',
+    backup_title: 'Cadangan Data Saya',
+    backup_hint: 'Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.',
     btn_export: 'Ekspor ke JSON', btn_import: 'Impor dari JSON', file_aria: 'Pilih file cadangan JSON',
-    m_name_req: 'Nama acara wajib diisi.',
-    m_name_long: 'Nama acara maksimal {max} karakter.',
+    m_name_req: 'Nama item wajib diisi.',
+    m_name_long: 'Nama item maksimal {max} karakter.',
     m_date_req: 'Tanggal wajib diisi dengan tanggal yang valid (tahun {min}-{max}).',
     m_cat_long: 'Kategori maksimal {max} karakter.',
     m_repeat_bad: 'Pengulangan tidak valid.',
     m_ctrl: 'Teks mengandung karakter yang tidak diizinkan.',
-    m_full: 'Jumlah acara sudah mencapai batas {max}.',
-    m_gone: 'Acara yang diubah sudah tidak ada.',
+    m_full: 'Jumlah item sudah mencapai batas {max}.',
+    m_gone: 'Item yang diubah sudah tidak ada.',
     m_savefail: 'Gagal menyimpan: penyimpanan browser penuh atau diblokir.',
     m_nostorage: 'Penyimpanan browser tidak tersedia, data tidak akan tersimpan.',
     m_due: 'Jatuh pada {d} ({rel})',
@@ -338,24 +375,24 @@ var I18N = {
     m_hdate_past: 'Tanggal berikutnya tidak boleh sebelum hari ini.',
     m_archived: '"{name}" ditangani dan dipindahkan ke arsip.',
     m_moved: '"{name}" dipindah ke {d} ({rel})',
-    m_restored: 'Acara dikembalikan dari arsip.',
-    m_deleted: 'Acara dihapus.',
-    c_delete: 'Hapus acara "{name}"? Tindakan ini tidak bisa dibatalkan.',
-    m_export: '{n} acara diekspor ke {file}.',
+    m_restored: 'Item dikembalikan dari arsip.',
+    m_deleted: 'Item dihapus.',
+    c_delete: 'Hapus item "{name}"? Tindakan ini tidak bisa dibatalkan.',
+    m_export: '{n} item diekspor ke {file}.',
     i_notjson: 'File bukan JSON yang valid.',
     i_shape: 'Format salah: isi file harus berupa objek cadangan Berapa Hari Lagi.',
     i_app: 'Format salah: file ini bukan cadangan Berapa Hari Lagi.',
     i_version: 'Versi cadangan tidak didukung (diharapkan versi 1).',
-    i_events: 'Format salah: daftar "events" tidak ditemukan.',
-    i_many: 'Terlalu banyak acara (maksimal {max}).',
-    i_item: 'Acara ke-{n} ditolak: {why}.',
+    i_items: 'Format salah: daftar "items" tidak ditemukan.',
+    i_many: 'Terlalu banyak item (maksimal {max}).',
+    i_item: 'Item ke-{n} ditolak: {why}.',
     i_dup: 'id ganda',
     i_big: 'File terlalu besar (maksimal 1 MB).',
     i_read: 'File tidak bisa dibaca.',
     i_prefix: 'Impor dibatalkan. ',
     i_cancelled: 'Impor dibatalkan.',
-    i_confirm: 'Impor akan mengganti {cur} acara yang ada dengan {n} acara dari file. Lanjutkan?',
-    i_ok: '{n} acara berhasil diimpor.',
+    i_confirm: 'Impor akan mengganti {cur} item yang ada dengan {n} item dari file. Lanjutkan?',
+    i_ok: '{n} item berhasil diimpor.',
     e_notobj: 'bukan objek',
     e_id: 'id tidak valid',
     e_nametype: 'nama harus teks',
@@ -377,35 +414,35 @@ var I18N = {
     app_title: 'How Many Days?',
     contact_lead: 'Suggestions and other requests are welcome. Please email',
     privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
-    form_add: 'Add event', form_edit: 'Edit event',
-    lbl_name: 'Event name', ph_name: "Example: Mom's birthday",
-    lbl_date: 'Date', lbl_repeat: 'Repeat',
+    form_add: 'Add Item', form_edit: 'Edit Item',
+    lbl_name: 'Item Name', ph_name: 'Example: Electricity bill',
+    lbl_date: 'Date', btn_today: 'Today', lbl_repeat: 'Repeat',
     rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
-    lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Example: Family',
+    lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
-    btn_save: 'Save event', btn_save_edit: 'Save changes', btn_cancel: 'Cancel',
-    h_events: 'Events', count: '{n} events', count1: '{n} event',
-    empty_title: 'Add your first event',
+    btn_save: 'Save Item', btn_save_edit: 'Save Changes', btn_cancel: 'Cancel',
+    h_events: 'Items', count: '{n} items', count1: '{n} item',
+    empty_title: 'Add your first item',
     empty_hint: 'Fill in the form above to start counting days.',
-    empty_archived: 'All events are archived. Add a new event in the form above.',
+    empty_archived: 'All items are archived. Add a new item in the form above.',
     archive: 'Archive ({n})', archive_last: 'Last date: {d}',
     btn_handled: 'Mark as handled', btn_edit: 'Edit', btn_delete: 'Delete', btn_restore: 'Restore',
-    handle_label: 'Next date?', btn_ok: 'Save',
-    handle_hint: 'Fill in to move the event to that date. Leave empty to archive this event.',
+    handle_label: 'Next Date?', btn_ok: 'Save',
+    handle_hint: 'Fill in to move the item to that date. Leave empty to archive this item.',
     every_monthly: 'Every month', every_yearly: 'Every year',
     rel_today: 'Today', rel_tomorrow: 'Tomorrow', rel_left: '{n} days left', rel_over: 'Overdue by {n} days', rel_over1: 'Overdue by {n} day',
     cd_left_unit: ' days left', cd_over_pre: 'Overdue by ', cd_over_suf: ' days', cd_over_suf1: ' day',
-    backup_title: 'Data backup',
-    backup_hint: 'Export saves all events to a JSON file (plain text, keep it somewhere safe). Import replaces all data in this browser with the contents of a backup file.',
+    backup_title: 'My Backup',
+    backup_hint: 'Export saves all items to a JSON file (plain text, keep it somewhere safe). Import replaces all data in this browser with the contents of a backup file.',
     btn_export: 'Export to JSON', btn_import: 'Import from JSON', file_aria: 'Choose a JSON backup file',
-    m_name_req: 'Event name is required.',
-    m_name_long: 'Event name must be at most {max} characters.',
+    m_name_req: 'Item name is required.',
+    m_name_long: 'Item name must be at most {max} characters.',
     m_date_req: 'Date is required and must be valid (year {min}-{max}).',
     m_cat_long: 'Category must be at most {max} characters.',
     m_repeat_bad: 'Invalid repeat option.',
     m_ctrl: 'Text contains characters that are not allowed.',
-    m_full: 'The number of events has reached the limit of {max}.',
-    m_gone: 'The event you were editing no longer exists.',
+    m_full: 'The number of items has reached the limit of {max}.',
+    m_gone: 'The item you were editing no longer exists.',
     m_savefail: 'Could not save: browser storage is full or blocked.',
     m_nostorage: 'Browser storage is not available, so data will not be saved.',
     m_due: 'Due on {d} ({rel})',
@@ -414,24 +451,24 @@ var I18N = {
     m_hdate_past: 'The next date cannot be before today.',
     m_archived: '"{name}" handled and moved to the archive.',
     m_moved: '"{name}" moved to {d} ({rel})',
-    m_restored: 'Event restored from the archive.',
-    m_deleted: 'Event deleted.',
-    c_delete: 'Delete event "{name}"? This cannot be undone.',
-    m_export: '{n} events exported to {file}.',
+    m_restored: 'Item restored from the archive.',
+    m_deleted: 'Item deleted.',
+    c_delete: 'Delete item "{name}"? This cannot be undone.',
+    m_export: '{n} items exported to {file}.',
     i_notjson: 'The file is not valid JSON.',
     i_shape: 'Wrong format: the file must be a How Many Days backup object.',
     i_app: 'Wrong format: this file is not a How Many Days backup.',
     i_version: 'Unsupported backup version (expected version 1).',
-    i_events: 'Wrong format: the "events" list was not found.',
-    i_many: 'Too many events (maximum {max}).',
-    i_item: 'Event #{n} rejected: {why}.',
+    i_items: 'Wrong format: the "items" list was not found.',
+    i_many: 'Too many items (maximum {max}).',
+    i_item: 'Item #{n} rejected: {why}.',
     i_dup: 'duplicate id',
     i_big: 'File is too large (maximum 1 MB).',
     i_read: 'The file could not be read.',
     i_prefix: 'Import cancelled. ',
     i_cancelled: 'Import cancelled.',
-    i_confirm: 'Import will replace the {cur} existing events with {n} events from the file. Continue?',
-    i_ok: '{n} events imported successfully.',
+    i_confirm: 'Import will replace the {cur} existing items with {n} items from the file. Continue?',
+    i_ok: '{n} items imported successfully.',
     e_notobj: 'not an object',
     e_id: 'invalid id',
     e_nametype: 'name must be text',
@@ -650,6 +687,14 @@ function mutate(fn) {
 }
 
 /* ============ Teks statis sesuai bahasa ============ */
+var clockDay = '';
+function tickClock() {
+  var n = new Date(), p = todayParts();
+  $('clock-time').textContent = pad(n.getHours()) + (lang === 'id' ? '.' : ':') + pad(n.getMinutes());
+  $('clock-date').textContent = formatLong(p);
+  var key = toISO(p);
+  if (clockDay && key !== clockDay) { clockDay = key; render(); } else { clockDay = key; }
+}
 function applyStatic() {
   document.documentElement.lang = lang;
   document.title = t('app_title');
@@ -661,6 +706,9 @@ function applyStatic() {
   });
   updateFormTexts();
   refreshWheels();
+  refreshSegments();
+  refreshChips();
+  if ($('clock-time')) tickClock();
 }
 function updateFormTexts() {
   $('form-title').textContent = t(state.editingId ? 'form_edit' : 'form_add');
@@ -695,6 +743,8 @@ function render() {
   Object.keys(cats).sort(function (a, b) { return a.localeCompare(b, lang); }).forEach(function (c) {
     var o = document.createElement('option'); o.value = c; dl.appendChild(o);
   });
+
+  refreshChips();
 
   var root = $('list-root');
   root.replaceChildren();
@@ -809,6 +859,137 @@ function buildArchiveItem(ev) {
   top.appendChild(act);
   li.appendChild(top);
   return li;
+}
+
+/* ============ Kategori: chip rekomendasi + kategori kustom ============ */
+var CAT_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function makeCategoryChips(inp) {
+  var box = el('div', 'chips');
+  box.setAttribute('role', 'group');
+  var customMode = false;
+
+  function recommended(v) {
+    var lv = String(v).toLowerCase();
+    return CATS.id.concat(CATS.en).some(function (c) { return c.toLowerCase() === lv; });
+  }
+  function remembered() {
+    var n = {};
+    state.events.forEach(function (ev) { if (ev.category && !recommended(ev.category)) n[ev.category] = (n[ev.category] || 0) + 1; });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b, lang); }).slice(0, 8);
+  }
+  function showInput(on) {
+    inp.classList.toggle('cat-native', !on);
+    inp.tabIndex = on ? 0 : -1;
+    if (on) inp.removeAttribute('aria-hidden'); else inp.setAttribute('aria-hidden', 'true');
+  }
+  function mk(label, pressed, onClick, cls) {
+    var b = el('button', 'chip' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function setVal(v) {
+    CAT_VALUE.set.call(inp, v);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function build() {
+    var cur = CAT_VALUE.get.call(inp).trim(), lc = cur.toLowerCase();
+    var mem = remembered();
+    // Nilai yang bukan rekomendasi dan belum pernah dipakai (mis. hasil ketik) dianggap kustom.
+    var isCustom = customMode || (cur && !recommended(cur) && mem.indexOf(cur) === -1);
+    box.textContent = '';
+    CATS[lang].forEach(function (c, i) {
+      var on = !isCustom && (lc === c.toLowerCase() || lc === CATS.id[i].toLowerCase() || lc === CATS.en[i].toLowerCase());
+      box.appendChild(mk(c, on, function () { customMode = false; setVal(on ? '' : c); }));
+    });
+    mem.forEach(function (c) {
+      var on = !isCustom && cur === c;
+      box.appendChild(mk(c, on, function () { customMode = false; setVal(on ? '' : c); }));
+    });
+    box.appendChild(mk(t('cat_custom'), isCustom, function () {
+      if (isCustom && !cur) { customMode = false; build(); return; }
+      customMode = true; build(); inp.focus();
+    }, 'add'));
+    showInput(isCustom);
+  }
+  function relabel() { var lab = document.querySelector('label[for="f-cat"]'); if (lab) box.setAttribute('aria-label', lab.textContent); build(); }
+
+  Object.defineProperty(inp, 'value', {
+    configurable: true,
+    get: function () { return CAT_VALUE.get.call(inp); },
+    set: function (v) { customMode = false; CAT_VALUE.set.call(inp, v); build(); }
+  });
+  inp.addEventListener('input', function () { if (!customMode) build(); });
+  if (inp.form) inp.form.addEventListener('reset', function () { setTimeout(function () { customMode = false; build(); }, 0); });
+  box._build = relabel;
+  inp._chipsRoot = box;
+  relabel();
+  return box;
+}
+function refreshChips() { var b = document.querySelector('.chips'); if (b && b._build) b._build(); }
+
+/* ============ Pilihan segmen (pengganti <select>, tanpa menggulir daftar) ============ */
+var SELECT_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+function makeSegment(sel) {
+  var box = el('div', 'seg');
+  box.setAttribute('role', 'radiogroup');
+  var btns = [];
+  Array.prototype.forEach.call(sel.options, function (o) {
+    var b = el('button', null, o.textContent);
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.v = o.value;
+    b.addEventListener('click', function () { choose(o.value, true); });
+    box.appendChild(b);
+    btns.push(b);
+  });
+  function paint() {
+    var cur = SELECT_VALUE.get.call(sel);
+    btns.forEach(function (b, i) {
+      var on = b.dataset.v === cur;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      b.textContent = sel.options[i].textContent;
+    });
+    var lab = document.querySelector('label[for="' + sel.id + '"]');
+    if (lab) box.setAttribute('aria-label', lab.textContent);
+  }
+  function choose(v, user) {
+    SELECT_VALUE.set.call(sel, v);
+    paint();
+    if (user) { sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  box.addEventListener('keydown', function (e) {
+    var k = e.key, i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    var n = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;
+    if (!n) return;
+    e.preventDefault();
+    var j = (i + n + btns.length) % btns.length;
+    choose(btns[j].dataset.v, true);
+    btns[j].focus();
+  });
+  Object.defineProperty(sel, 'value', {
+    configurable: true,
+    get: function () { return SELECT_VALUE.get.call(sel); },
+    set: function (v) { SELECT_VALUE.set.call(sel, v); paint(); }
+  });
+  if (sel.form) sel.form.addEventListener('reset', function () { setTimeout(paint, 0); });
+  sel.addEventListener('change', paint);
+  sel.focus = function () { var c = box.querySelector('[aria-checked="true"]') || btns[0]; c.focus(); };
+  sel.classList.add('seg-native');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+  box._paint = paint;
+  sel._segRoot = box;
+  paint();
+  return box;
+}
+function refreshSegments() {
+  Array.prototype.forEach.call(document.querySelectorAll('.seg'), function (b) { if (b._paint) b._paint(); });
 }
 
 /* ============ Roda tanggal (gulir ala iOS, tanpa library) ============ */
@@ -1238,9 +1419,20 @@ function init() {
   applyTheme();
   state.events = loadEvents();
   applyStatic();
+  tickClock();
+  setInterval(tickClock, 10000);
+  document.addEventListener('visibilitychange', tickClock);
   var fd = $('f-date');
   fd.parentNode.appendChild(makeWheel(fd));
   fd._wheelRoot.start();
+  $('f-today').addEventListener('click', function () {
+    fd.value = toISO(todayParts());
+    fd.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  var fc = $('f-cat');
+  fc.parentNode.insertBefore(makeCategoryChips(fc), fc);
+  var fr = $('f-repeat');
+  fr.parentNode.appendChild(makeSegment(fr));
   render();
   if (!storageOk) setMsg($('form-msg'), t('m_nostorage'), 'err');
 }
