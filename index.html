@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,7 +21,15 @@
     --danger: #ff8a80;
     --ok: #7ee2a8;
     --radius: 14px;
+    --tg-line: rgba(255,255,255,.28); --tg-bg: rgba(255,255,255,.14); --tg-ink: rgba(255,255,255,.75); --tg-on-bg: #fff; --tg-on-ink: #1d1d1f;
+    color-scheme: dark;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f5f7; --card: #ffffff; --border: #d2d2d7; --accent: #0071e3; --on-accent: #ffffff;
+    --text: #1d1d1f; --muted: #5c5c62; --warn: #8a5200; --danger: #b3261e; --ok: #1b6b3a;
+    --tg-line: rgba(0,0,0,.18); --tg-bg: rgba(0,0,0,.06); --tg-ink: #5c5c62; --tg-on-bg: #1d1d1f; --tg-on-ink: #fff;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -37,15 +45,17 @@
   .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   header h1 { flex: 1; min-width: 0; }
-  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex: none; }
-  .lang button {
-    min-height: 36px; min-width: 44px; padding: 4px 12px;
-    background: transparent; color: var(--muted); border: 0;
-    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  }
-  .lang button + button { border-left: 1px solid var(--border); }
-  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
+  .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
+  .lang { width: 68px; padding: 3px; display: flex; }
+  .lang span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--tg-ink); transition: background .2s, color .2s; }
+  .lang span.on { background: var(--tg-on-bg); color: var(--tg-on-ink); }
+  .theme { width: 56px; }
+  .theme::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f59e0b'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E") center/16px 16px no-repeat; transition: transform .2s; }
+  .theme[aria-checked="true"]::after { transform: translateX(26px); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z' fill='%230071e3'/%3E%3C/svg%3E") center/15px 15px no-repeat; }
+  .theme[aria-checked="true"] { background: #0071e3; border-color: #0071e3; }
+  .lang:focus-visible, .theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .lang span, .theme::after { transition: none; } }
   header svg { flex: none; }
   h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
@@ -76,7 +86,6 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     font: inherit;
-    color-scheme: dark;
   }
   input::placeholder { color: #8e8e93; }
   input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
@@ -102,7 +111,7 @@
   }
   .btn:hover { border-color: var(--accent); background: rgba(41,151,255,.10); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .btn.primary:hover { background: #4aa8ff; border-color: #4aa8ff; }
+  .btn.primary:hover { opacity: .88; }
   .btn.small { min-height: 38px; padding: 6px 12px; font-size: 14px; }
   .btn.danger { color: var(--danger); }
   .btn.danger:hover { border-color: var(--danger); background: rgba(255,138,128,.10); }
@@ -179,10 +188,10 @@
 <div class="wrap">
   <header>
     <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
-    <h1>How Many Days?</h1>
-    <div class="lang" role="group" id="lang-group" data-i18n-aria="lang_group" aria-label="Bahasa">
-      <button type="button" data-lang="id" aria-pressed="true">ID</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <h1 data-i18n="app_title">How Many Days?</h1>
+    <div class="ctrl">
+      <button type="button" class="lang" id="lang-btn" data-i18n-aria="lang_group" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
+      <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
     </div>
   </header>
   <p class="privacy" data-i18n="privacy">Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.</p>
@@ -253,6 +262,7 @@
 /* ============ Konstanta ============ */
 var STORAGE_KEY = 'howManyDays.v1';
 var LANG_KEY = 'howManyDays.lang';
+var THEME_KEY = 'howManyDays.theme';
 var NAME_MAX = 80;
 var CAT_MAX = 40;
 var MAX_EVENTS = 2000;
@@ -273,6 +283,8 @@ var DAYS = {
 var I18N = {
   id: {
     lang_group: 'Bahasa',
+    theme_aria: 'Tema gelap',
+    app_title: 'Berapa Hari Lagi?',
     contact_lead: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
     privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
     form_add: 'Tambah acara', form_edit: 'Ubah acara',
@@ -317,8 +329,8 @@ var I18N = {
     c_delete: 'Hapus acara "{name}"? Tindakan ini tidak bisa dibatalkan.',
     m_export: '{n} acara diekspor ke {file}.',
     i_notjson: 'File bukan JSON yang valid.',
-    i_shape: 'Format salah: isi file harus berupa objek cadangan How Many Days.',
-    i_app: 'Format salah: file ini bukan cadangan How Many Days.',
+    i_shape: 'Format salah: isi file harus berupa objek cadangan Berapa Hari Lagi.',
+    i_app: 'Format salah: file ini bukan cadangan Berapa Hari Lagi.',
     i_version: 'Versi cadangan tidak didukung (diharapkan versi 1).',
     i_events: 'Format salah: daftar "events" tidak ditemukan.',
     i_many: 'Terlalu banyak acara (maksimal {max}).',
@@ -346,6 +358,8 @@ var I18N = {
   },
   en: {
     lang_group: 'Language',
+    theme_aria: 'Dark theme',
+    app_title: 'How Many Days?',
     contact_lead: 'Suggestions and other requests are welcome. Please email',
     privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
     form_add: 'Add event', form_edit: 'Edit event',
@@ -418,7 +432,7 @@ var I18N = {
     e_archived: '"archived" must be true or false'
   }
 };
-var lang = 'id';
+var lang = 'en';
 
 // Terjemahan; hasilnya hanya dipakai lewat textContent dan atribut.
 function t(key, params) {
@@ -429,6 +443,22 @@ function t(key, params) {
 }
 function loadLang() {
   try { var v = localStorage.getItem(LANG_KEY); if (v === 'id' || v === 'en') lang = v; } catch (e) { /* abaikan */ }
+}
+var theme = 'dark';
+function loadTheme() {
+  try { var v = localStorage.getItem(THEME_KEY); if (v === 'dark' || v === 'light') theme = v; } catch (e) { /* abaikan */ }
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  var tb = document.getElementById('theme-btn');
+  if (tb) tb.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+  var mc = document.querySelector('meta[name="color-scheme"]'); if (mc) mc.setAttribute('content', theme);
+  var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', theme === 'dark' ? '#303030' : '#f5f5f7');
+}
+function setTheme(next) {
+  theme = next;
+  try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* abaikan */ }
+  applyTheme();
 }
 function saveLang() { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* abaikan */ } }
 
@@ -607,11 +637,12 @@ function mutate(fn) {
 /* ============ Teks statis sesuai bahasa ============ */
 function applyStatic() {
   document.documentElement.lang = lang;
+  document.title = t('app_title');
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
-  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
-    b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+  Array.prototype.forEach.call(document.querySelectorAll('#lang-btn span'), function (sp) {
+    sp.className = sp.getAttribute('data-l') === lang ? 'on' : '';
   });
   updateFormTexts();
 }
@@ -990,9 +1021,8 @@ function init() {
     onImportFile(f);
     e.target.value = '';
   });
-  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
-    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
-  });
+  $('lang-btn').addEventListener('click', function () { setLang(lang === 'en' ? 'id' : 'en'); });
+  $('theme-btn').addEventListener('click', function () { setTheme(theme === 'dark' ? 'light' : 'dark'); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   window.addEventListener('focus', refresh);
   window.addEventListener('pageshow', refresh);
@@ -1000,6 +1030,8 @@ function init() {
   setInterval(refresh, 60000); // menangkap pergantian hari saat tab tetap terbuka
 
   loadLang();
+  loadTheme();
+  applyTheme();
   state.events = loadEvents();
   applyStatic();
   render();
