@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#303030">
+<title>How Many Days?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23303030'/%3E%3Crect x='6' y='8' width='20' height='18' rx='4' fill='none' stroke='%232997ff' stroke-width='2.4'/%3E%3Cpath d='M6 14h20M11 5v6M21 5v6' stroke='%232997ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #303030;
+    --card: #3b3b3d;
+    --border: #515154;
+    --accent: #2997ff;
+    --on-accent: #06182b;
+    --text: #f5f5f7;
+    --muted: #b4b4b9;
+    --warn: #ffb340;
+    --danger: #ff8a80;
+    --ok: #7ee2a8;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header h1 { flex: 1; min-width: 0; }
+  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex: none; }
+  .lang button {
+    min-height: 36px; min-width: 44px; padding: 4px 12px;
+    background: transparent; color: var(--muted); border: 0;
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .lang button + button { border-left: 1px solid var(--border); }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  header svg { flex: none; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .privacy { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
+
+  .card, .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .panel { padding: 20px; margin-bottom: 20px; }
+
+  /* Form */
+  form.event-form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  label, .label { font-size: 14px; font-weight: 600; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0; }
+  input, select {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font: inherit;
+    color-scheme: dark;
+  }
+  input::placeholder { color: #8e8e93; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .sensitive { color: var(--muted); font-size: 13px; margin: 0; grid-column: 1 / -1; }
+  .sensitive::before { content: "\26A0\FE0E"; color: var(--warn); margin-right: 6px; }
+  .actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    min-height: 44px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); background: rgba(41,151,255,.10); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: #4aa8ff; border-color: #4aa8ff; }
+  .btn.small { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: var(--danger); background: rgba(255,138,128,.10); }
+  @media (pointer: coarse) { .btn.small { min-height: 44px; } }
+
+  .msg { min-height: 24px; margin: 14px 0 0; font-size: 15px; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--danger); }
+  .msg:empty { display: none; }
+
+  /* List */
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 0 12px; }
+  .list-head h2 { margin: 0; }
+  .count-total { color: var(--muted); font-size: 14px; }
+  ul.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .event-card { padding: 16px 18px; border-left: 4px solid var(--accent); }
+  .event-card.overdue { border-left-color: var(--warn); }
+  .event-card.today { box-shadow: 0 0 0 1px var(--accent) inset; }
+  .event-top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; }
+  .event-main { min-width: 0; flex: 1; }
+  .event-title { font-size: 18px; font-weight: 600; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .event-meta { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+  .chip {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 1px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .countdown { text-align: right; flex: none; max-width: 40%; }
+  .countdown .num { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .countdown .unit { font-size: 14px; color: var(--muted); }
+  .countdown .word { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .event-card.overdue .countdown .num, .event-card.overdue .countdown .unit.warn { color: var(--warn); }
+  .event-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+  .handle-form {
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: grid; gap: 8px;
+  }
+  .handle-form .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .handle-form input { max-width: 220px; }
+
+  .empty { text-align: center; padding: 40px 20px; }
+  .empty p { margin: 0; font-size: 18px; font-weight: 600; }
+  .empty .hint { margin-top: 6px; font-weight: 400; font-size: 14px; }
+
+  details.archive { margin-top: 28px; }
+  details.archive summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+  details.archive ul { margin-top: 8px; }
+  .archive-item { padding: 12px 16px; border-left: 4px solid var(--border); }
+
+  .backup-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="file"].hidden { display: none; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 14px 48px; }
+    h1 { font-size: 24px; }
+    form.event-form { grid-template-columns: 1fr; }
+    .event-top { flex-direction: column; gap: 8px; }
+    .countdown { text-align: left; max-width: none; }
+    .countdown .num, .countdown .word { display: inline; }
+    .countdown .num { font-size: 26px; }
+    .countdown .word { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+    <h1>How Many Days?</h1>
+    <div class="lang" role="group" id="lang-group" data-i18n-aria="lang_group" aria-label="Bahasa">
+      <button type="button" data-lang="id" aria-pressed="true">ID</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <p class="privacy" data-i18n="privacy">Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.</p>
+
+  <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript. / This app requires JavaScript.</p></noscript>
+
+  <section class="panel" aria-labelledby="form-title">
+    <h2 id="form-title">Tambah acara</h2>
+    <form id="event-form" class="event-form" novalidate>
+      <div class="field full">
+        <label for="f-name" data-i18n="lbl_name">Nama acara</label>
+        <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Ulang tahun Ibu" required>
+      </div>
+      <div class="field">
+        <label for="f-date" data-i18n="lbl_date">Tanggal</label>
+        <input id="f-date" name="date" type="date" min="1900-01-01" max="2200-12-31" required>
+      </div>
+      <div class="field">
+        <label for="f-repeat" data-i18n="lbl_repeat">Pengulangan</label>
+        <select id="f-repeat" name="repeat">
+          <option value="none" data-i18n="rep_none">Tidak ada</option>
+          <option value="monthly" data-i18n="rep_monthly">Bulanan</option>
+          <option value="yearly" data-i18n="rep_yearly">Tahunan</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="f-cat"><span data-i18n="lbl_cat">Kategori</span> <span class="hint" data-i18n="optional">(opsional)</span></label>
+        <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" data-i18n-ph="ph_cat" placeholder="Contoh: Keluarga">
+        <datalist id="cat-list"></datalist>
+      </div>
+      <p class="sensitive" data-i18n="sensitive">Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.</p>
+      <div class="actions">
+        <button type="submit" class="btn primary" id="f-submit">Simpan acara</button>
+        <button type="button" class="btn" id="f-cancel" data-i18n="btn_cancel" hidden>Batal</button>
+      </div>
+    </form>
+    <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="list-head">
+    <h2 data-i18n="h_events">Acara</h2>
+    <span class="count-total" id="count-total"></span>
+  </div>
+  <div id="list-root"></div>
+
+  <details class="archive" id="archive" hidden>
+    <summary id="archive-summary">Arsip</summary>
+    <ul class="events" id="archive-list"></ul>
+  </details>
+
+  <section class="panel" aria-labelledby="backup-title" style="margin-top:28px">
+    <h2 id="backup-title" data-i18n="backup_title">Cadangan data</h2>
+    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
+    <div class="backup-actions">
+      <button type="button" class="btn" id="btn-export" data-i18n="btn_export">Ekspor ke JSON</button>
+      <button type="button" class="btn" id="btn-import" data-i18n="btn_import">Impor dari JSON</button>
+      <input type="file" id="file-import" class="hidden" accept=".json,application/json" data-i18n-aria="file_aria" aria-label="Pilih file cadangan JSON">
+    </div>
+    <p id="backup-msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<script>
+'use strict';
+
+/* ============ Konstanta ============ */
+var STORAGE_KEY = 'howManyDays.v1';
+var LANG_KEY = 'howManyDays.lang';
+var NAME_MAX = 80;
+var CAT_MAX = 40;
+var MAX_EVENTS = 2000;
+var MAX_IMPORT_BYTES = 1048576; // 1 MB
+var MIN_YEAR = 1900;
+var MAX_YEAR = 2200;
+var REPEATS = ['none', 'monthly', 'yearly'];
+
+/* ============ Bahasa (id/en) ============ */
+var MONTHS = {
+  id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+};
+var DAYS = {
+  id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+};
+var I18N = {
+  id: {
+    lang_group: 'Bahasa',
+    privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
+    form_add: 'Tambah acara', form_edit: 'Ubah acara',
+    lbl_name: 'Nama acara', ph_name: 'Contoh: Ulang tahun Ibu',
+    lbl_date: 'Tanggal', lbl_repeat: 'Pengulangan',
+    rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
+    lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Contoh: Keluarga',
+    sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
+    btn_save: 'Simpan acara', btn_save_edit: 'Simpan perubahan', btn_cancel: 'Batal',
+    h_events: 'Acara', count: '{n} acara', count1: '{n} acara',
+    empty_title: 'Tambah acara pertamamu',
+    empty_hint: 'Isi formulir di atas untuk mulai menghitung hari.',
+    empty_archived: 'Semua acara sudah diarsipkan. Tambah acara baru di formulir atas.',
+    archive: 'Arsip ({n})', archive_last: 'Tanggal terakhir: {d}',
+    btn_handled: 'Sudah ditangani', btn_edit: 'Ubah', btn_delete: 'Hapus', btn_restore: 'Kembalikan',
+    handle_label: 'Tanggal berikutnya?', btn_ok: 'Simpan',
+    handle_hint: 'Isi untuk memindahkan acara ke tanggal itu. Kosongkan untuk mengarsipkan acara ini.',
+    every_monthly: 'Setiap bulan', every_yearly: 'Setiap tahun',
+    rel_today: 'Hari ini', rel_tomorrow: 'Besok', rel_left: '{n} hari lagi', rel_over: 'Terlewat {n} hari', rel_over1: 'Terlewat {n} hari',
+    cd_left_unit: ' hari lagi', cd_over_pre: 'Terlewat ', cd_over_suf: ' hari', cd_over_suf1: ' hari',
+    backup_title: 'Cadangan data',
+    backup_hint: 'Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.',
+    btn_export: 'Ekspor ke JSON', btn_import: 'Impor dari JSON', file_aria: 'Pilih file cadangan JSON',
+    m_name_req: 'Nama acara wajib diisi.',
+    m_name_long: 'Nama acara maksimal {max} karakter.',
+    m_date_req: 'Tanggal wajib diisi dengan tanggal yang valid (tahun {min}-{max}).',
+    m_cat_long: 'Kategori maksimal {max} karakter.',
+    m_repeat_bad: 'Pengulangan tidak valid.',
+    m_ctrl: 'Teks mengandung karakter yang tidak diizinkan.',
+    m_full: 'Jumlah acara sudah mencapai batas {max}.',
+    m_gone: 'Acara yang diubah sudah tidak ada.',
+    m_savefail: 'Gagal menyimpan: penyimpanan browser penuh atau diblokir.',
+    m_nostorage: 'Penyimpanan browser tidak tersedia, data tidak akan tersimpan.',
+    m_due: 'Jatuh pada {d} ({rel})',
+    m_handled_next: '"{name}" ditangani. Berikutnya: {d} ({rel})',
+    m_hdate_bad: 'Tanggal tidak valid.',
+    m_hdate_past: 'Tanggal berikutnya tidak boleh sebelum hari ini.',
+    m_archived: '"{name}" ditangani dan dipindahkan ke arsip.',
+    m_moved: '"{name}" dipindah ke {d} ({rel})',
+    m_restored: 'Acara dikembalikan dari arsip.',
+    m_deleted: 'Acara dihapus.',
+    c_delete: 'Hapus acara "{name}"? Tindakan ini tidak bisa dibatalkan.',
+    m_export: '{n} acara diekspor ke {file}.',
+    i_notjson: 'File bukan JSON yang valid.',
+    i_shape: 'Format salah: isi file harus berupa objek cadangan How Many Days.',
+    i_app: 'Format salah: file ini bukan cadangan How Many Days.',
+    i_version: 'Versi cadangan tidak didukung (diharapkan versi 1).',
+    i_events: 'Format salah: daftar "events" tidak ditemukan.',
+    i_many: 'Terlalu banyak acara (maksimal {max}).',
+    i_item: 'Acara ke-{n} ditolak: {why}.',
+    i_dup: 'id ganda',
+    i_big: 'File terlalu besar (maksimal 1 MB).',
+    i_read: 'File tidak bisa dibaca.',
+    i_prefix: 'Impor dibatalkan. ',
+    i_cancelled: 'Impor dibatalkan.',
+    i_confirm: 'Impor akan mengganti {cur} acara yang ada dengan {n} acara dari file. Lanjutkan?',
+    i_ok: '{n} acara berhasil diimpor.',
+    e_notobj: 'bukan objek',
+    e_id: 'id tidak valid',
+    e_nametype: 'nama harus teks',
+    e_nameempty: 'nama kosong',
+    e_namelong: 'nama lebih dari {max} karakter',
+    e_namectrl: 'nama berisi karakter kontrol',
+    e_date: 'tanggal tidak valid (format YYYY-MM-DD, tahun {min}-{max})',
+    e_cattype: 'kategori harus teks',
+    e_catlong: 'kategori lebih dari {max} karakter',
+    e_catctrl: 'kategori berisi karakter kontrol',
+    e_repeat: 'pengulangan harus none, monthly, atau yearly',
+    e_handled: 'tanggal "handled" tidak valid',
+    e_archived: '"archived" harus true atau false'
+  },
+  en: {
+    lang_group: 'Language',
+    privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
+    form_add: 'Add event', form_edit: 'Edit event',
+    lbl_name: 'Event name', ph_name: "Example: Mom's birthday",
+    lbl_date: 'Date', lbl_repeat: 'Repeat',
+    rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
+    lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Example: Family',
+    sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
+    btn_save: 'Save event', btn_save_edit: 'Save changes', btn_cancel: 'Cancel',
+    h_events: 'Events', count: '{n} events', count1: '{n} event',
+    empty_title: 'Add your first event',
+    empty_hint: 'Fill in the form above to start counting days.',
+    empty_archived: 'All events are archived. Add a new event in the form above.',
+    archive: 'Archive ({n})', archive_last: 'Last date: {d}',
+    btn_handled: 'Mark as handled', btn_edit: 'Edit', btn_delete: 'Delete', btn_restore: 'Restore',
+    handle_label: 'Next date?', btn_ok: 'Save',
+    handle_hint: 'Fill in to move the event to that date. Leave empty to archive this event.',
+    every_monthly: 'Every month', every_yearly: 'Every year',
+    rel_today: 'Today', rel_tomorrow: 'Tomorrow', rel_left: '{n} days left', rel_over: 'Overdue by {n} days', rel_over1: 'Overdue by {n} day',
+    cd_left_unit: ' days left', cd_over_pre: 'Overdue by ', cd_over_suf: ' days', cd_over_suf1: ' day',
+    backup_title: 'Data backup',
+    backup_hint: 'Export saves all events to a JSON file (plain text, keep it somewhere safe). Import replaces all data in this browser with the contents of a backup file.',
+    btn_export: 'Export to JSON', btn_import: 'Import from JSON', file_aria: 'Choose a JSON backup file',
+    m_name_req: 'Event name is required.',
+    m_name_long: 'Event name must be at most {max} characters.',
+    m_date_req: 'Date is required and must be valid (year {min}-{max}).',
+    m_cat_long: 'Category must be at most {max} characters.',
+    m_repeat_bad: 'Invalid repeat option.',
+    m_ctrl: 'Text contains characters that are not allowed.',
+    m_full: 'The number of events has reached the limit of {max}.',
+    m_gone: 'The event you were editing no longer exists.',
+    m_savefail: 'Could not save: browser storage is full or blocked.',
+    m_nostorage: 'Browser storage is not available, so data will not be saved.',
+    m_due: 'Due on {d} ({rel})',
+    m_handled_next: '"{name}" handled. Next: {d} ({rel})',
+    m_hdate_bad: 'Invalid date.',
+    m_hdate_past: 'The next date cannot be before today.',
+    m_archived: '"{name}" handled and moved to the archive.',
+    m_moved: '"{name}" moved to {d} ({rel})',
+    m_restored: 'Event restored from the archive.',
+    m_deleted: 'Event deleted.',
+    c_delete: 'Delete event "{name}"? This cannot be undone.',
+    m_export: '{n} events exported to {file}.',
+    i_notjson: 'The file is not valid JSON.',
+    i_shape: 'Wrong format: the file must be a How Many Days backup object.',
+    i_app: 'Wrong format: this file is not a How Many Days backup.',
+    i_version: 'Unsupported backup version (expected version 1).',
+    i_events: 'Wrong format: the "events" list was not found.',
+    i_many: 'Too many events (maximum {max}).',
+    i_item: 'Event #{n} rejected: {why}.',
+    i_dup: 'duplicate id',
+    i_big: 'File is too large (maximum 1 MB).',
+    i_read: 'The file could not be read.',
+    i_prefix: 'Import cancelled. ',
+    i_cancelled: 'Import cancelled.',
+    i_confirm: 'Import will replace the {cur} existing events with {n} events from the file. Continue?',
+    i_ok: '{n} events imported successfully.',
+    e_notobj: 'not an object',
+    e_id: 'invalid id',
+    e_nametype: 'name must be text',
+    e_nameempty: 'name is empty',
+    e_namelong: 'name is longer than {max} characters',
+    e_namectrl: 'name contains control characters',
+    e_date: 'invalid date (format YYYY-MM-DD, year {min}-{max})',
+    e_cattype: 'category must be text',
+    e_catlong: 'category is longer than {max} characters',
+    e_catctrl: 'category contains control characters',
+    e_repeat: 'repeat must be none, monthly or yearly',
+    e_handled: 'invalid "handled" date',
+    e_archived: '"archived" must be true or false'
+  }
+};
+var lang = 'id';
+
+// Terjemahan; hasilnya hanya dipakai lewat textContent dan atribut.
+function t(key, params) {
+  var str = I18N[lang][key];
+  if (str === undefined) str = I18N.id[key];
+  if (!params) return str;
+  return str.replace(/\{(\w+)\}/g, function (m, k) { return params[k] !== undefined ? String(params[k]) : m; });
+}
+function loadLang() {
+  try { var v = localStorage.getItem(LANG_KEY); if (v === 'id' || v === 'en') lang = v; } catch (e) { /* abaikan */ }
+}
+function saveLang() { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* abaikan */ } }
+
+/* ============ Logika tanggal (murni, tanpa DOM) ============ */
+function pad(n) { return String(n).padStart(2, '0'); }
+function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function daysInMonth(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+
+// "YYYY-MM-DD" -> {y,m,d}; null jika bukan tanggal kalender yang valid
+function parseISO(s) {
+  if (typeof s !== 'string') return null;
+  var r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!r) return null;
+  var y = +r[1], m = +r[2], d = +r[3];
+  if (y < MIN_YEAR || y > MAX_YEAR || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+  return { y: y, m: m, d: d };
+}
+function toISO(p) { return String(p.y).padStart(4, '0') + '-' + pad(p.m) + '-' + pad(p.d); }
+
+// Nomor hari kalender (UTC), sehingga selisih hari tidak terpengaruh DST/zona waktu.
+function dayNum(p) { return Math.round(Date.UTC(p.y, p.m - 1, p.d) / 86400000); }
+function fromDayNum(n) {
+  var dt = new Date(n * 86400000);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+// Tanggal hari ini menurut zona waktu perangkat.
+function todayParts() {
+  var t = new Date();
+  return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
+}
+function formatLong(p) {
+  var wd = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  return DAYS[lang][wd] + ', ' + p.d + ' ' + MONTHS[lang][p.m - 1] + ' ' + p.y;
+}
+
+// Kemunculan paling awal yang >= lowerN. Tanggal 29-31 bulanan dan 29 Februari tahunan
+// jatuh di hari terakhir bulan itu jika bulan itu lebih pendek.
+function occurrenceOnOrAfter(anchor, repeat, lowerN) {
+  if (repeat === 'none' || lowerN <= dayNum(anchor)) return anchor;
+  var low = fromDayNum(lowerN), c, i, y;
+  if (repeat === 'monthly') {
+    var m = low.m;
+    y = low.y;
+    for (i = 0; i < 3; i++) {
+      c = { y: y, m: m, d: Math.min(anchor.d, daysInMonth(y, m)) };
+      if (dayNum(c) >= lowerN) return c;
+      m++; if (m > 12) { m = 1; y++; }
+    }
+  } else {
+    for (i = 0, y = low.y; i < 3; i++, y++) {
+      c = { y: y, m: anchor.m, d: Math.min(anchor.d, daysInMonth(y, anchor.m)) };
+      if (dayNum(c) >= lowerN) return c;
+    }
+  }
+  return anchor; // tidak tercapai
+}
+
+// Kemunculan yang ditampilkan untuk sebuah acara pada hari ke-todayN.
+function describe(ev, todayN) {
+  var anchor = parseISO(ev.date);
+  var lower = todayN;
+  if (ev.repeat !== 'none' && ev.handled) {
+    var h = parseISO(ev.handled);
+    if (h && dayNum(h) + 1 > lower) lower = dayNum(h) + 1;
+  }
+  var occ = occurrenceOnOrAfter(anchor, ev.repeat, lower);
+  var n = dayNum(occ);
+  return { occ: occ, n: n, diff: n - todayN };
+}
+
+function relText(diff) {
+  if (diff === 0) return t('rel_today');
+  if (diff === 1) return t('rel_tomorrow');
+  if (diff > 1) return t('rel_left', { n: diff });
+  return t(diff === -1 ? 'rel_over1' : 'rel_over', { n: -diff });
+}
+
+/* ============ Validasi data ============ */
+var CTRL = /[\u0000-\u001f\u007f]/;
+
+function bad(key, params) { return { ok: false, error: t(key, params) }; }
+function validateEvent(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad('e_notobj');
+  if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return bad('e_id');
+  if (typeof raw.name !== 'string') return bad('e_nametype');
+  var name = raw.name.trim();
+  if (!name) return bad('e_nameempty');
+  if (name.length > NAME_MAX) return bad('e_namelong', { max: NAME_MAX });
+  if (CTRL.test(name)) return bad('e_namectrl');
+  if (!parseISO(raw.date)) return bad('e_date', { min: MIN_YEAR, max: MAX_YEAR });
+  var cat = '';
+  if (raw.category !== undefined && raw.category !== null) {
+    if (typeof raw.category !== 'string') return bad('e_cattype');
+    cat = raw.category.trim();
+    if (cat.length > CAT_MAX) return bad('e_catlong', { max: CAT_MAX });
+    if (CTRL.test(cat)) return bad('e_catctrl');
+  }
+  if (REPEATS.indexOf(raw.repeat) === -1) return bad('e_repeat');
+  var handled = null;
+  if (raw.handled !== undefined && raw.handled !== null) {
+    if (!parseISO(raw.handled)) return bad('e_handled');
+    handled = raw.repeat === 'none' ? null : raw.handled;
+  }
+  if (raw.archived !== undefined && typeof raw.archived !== 'boolean') return bad('e_archived');
+  return {
+    ok: true,
+    ev: {
+      id: raw.id, name: name, date: raw.date, category: cat, repeat: raw.repeat,
+      handled: handled, archived: raw.archived === true && raw.repeat === 'none'
+    }
+  };
+}
+
+/* ============ Penyimpanan ============ */
+var storageOk = true;
+
+function loadEvents() {
+  var raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { storageOk = false; return []; }
+  if (!raw) return [];
+  var data;
+  try { data = JSON.parse(raw); } catch (e) {
+    try { localStorage.setItem(STORAGE_KEY + '.corrupt', raw); } catch (e2) { /* abaikan */ }
+    return [];
+  }
+  var arr = data && Array.isArray(data.events) ? data.events : [];
+  var seen = new Set(), out = [];
+  arr.forEach(function (r) {
+    var v = validateEvent(r);
+    if (v.ok && !seen.has(v.ev.id)) { seen.add(v.ev.id); out.push(v.ev); }
+  });
+  return out;
+}
+
+function saveEvents(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, events: list }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function newId() {
+  if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+
+/* ============ State & DOM helpers ============ */
+var state = { events: [], editingId: null, handle: null, sig: '' };
+var $ = function (id) { return document.getElementById(id); };
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function setMsg(node, text, kind) {
+  node.textContent = text || '';
+  node.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function findEvent(id) {
+  return state.events.filter(function (e) { return e.id === id; })[0];
+}
+
+// Baca ulang dari storage, ubah, simpan. Perubahan hanya berlaku jika penyimpanan berhasil.
+function mutate(fn) {
+  var list = loadEvents();
+  var next = fn(list);
+  if (!saveEvents(next)) return false;
+  state.events = next;
+  return true;
+}
+
+/* ============ Teks statis sesuai bahasa ============ */
+function applyStatic() {
+  document.documentElement.lang = lang;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
+  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+  });
+  updateFormTexts();
+}
+function updateFormTexts() {
+  $('form-title').textContent = t(state.editingId ? 'form_edit' : 'form_add');
+  $('f-submit').textContent = t(state.editingId ? 'btn_save_edit' : 'btn_save');
+}
+function setLang(next) {
+  if (next !== 'id' && next !== 'en') return;
+  lang = next;
+  saveLang();
+  setMsg($('form-msg'), '');
+  setMsg($('backup-msg'), '');
+  applyStatic();
+  render();
+}
+
+/* ============ Render ============ */
+function repeatLabel(r) { return r === 'monthly' ? t('every_monthly') : r === 'yearly' ? t('every_yearly') : ''; }
+
+function render() {
+  var tn = dayNum(todayParts());
+  var active = [], archived = [];
+  state.events.forEach(function (ev) {
+    if (ev.archived) archived.push(ev);
+    else active.push({ ev: ev, info: describe(ev, tn) });
+  });
+  active.sort(function (a, b) { return a.info.n - b.info.n || a.ev.name.localeCompare(b.ev.name, lang); });
+
+  // Saran kategori dari kategori yang pernah dipakai
+  var cats = {}, dl = $('cat-list');
+  state.events.forEach(function (ev) { if (ev.category) cats[ev.category] = true; });
+  dl.replaceChildren();
+  Object.keys(cats).sort(function (a, b) { return a.localeCompare(b, lang); }).forEach(function (c) {
+    var o = document.createElement('option'); o.value = c; dl.appendChild(o);
+  });
+
+  var root = $('list-root');
+  root.replaceChildren();
+  $('count-total').textContent = active.length ? t(active.length === 1 ? 'count1' : 'count', { n: active.length }) : '';
+
+  if (!active.length) {
+    var empty = el('div', 'card empty');
+    empty.appendChild(el('p', null, t('empty_title')));
+    empty.appendChild(el('p', 'hint', t(archived.length ? 'empty_archived' : 'empty_hint')));
+    root.appendChild(empty);
+  } else {
+    var ul = el('ul', 'events');
+    active.forEach(function (it) { ul.appendChild(buildCard(it)); });
+    root.appendChild(ul);
+  }
+
+  $('archive').hidden = archived.length === 0;
+  $('archive-summary').textContent = t('archive', { n: archived.length });
+  var al = $('archive-list');
+  al.replaceChildren();
+  archived.forEach(function (ev) { al.appendChild(buildArchiveItem(ev)); });
+
+  state.sig = signature();
+}
+
+function signature() {
+  return lang + '|' + toISO(todayParts()) + '|' + JSON.stringify(state.events);
+}
+
+function button(label, cls, onClick) {
+  var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function buildCard(it) {
+  var ev = it.ev, info = it.info;
+  var li = el('li', 'card event-card' + (info.diff < 0 ? ' overdue' : info.diff === 0 ? ' today' : ''));
+  li.dataset.id = ev.id;
+
+  var top = el('div', 'event-top');
+  var main = el('div', 'event-main');
+  main.appendChild(el('h3', 'event-title', ev.name));
+  main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (repeatLabel(ev.repeat) ? ' \u00B7 ' + repeatLabel(ev.repeat) : '')));
+  if (ev.category) main.appendChild(el('span', 'chip', ev.category));
+  top.appendChild(main);
+
+  var cd = el('p', 'countdown');
+  cd.style.margin = '0';
+  if (info.diff > 1) {
+    cd.appendChild(el('span', 'num', String(info.diff)));
+    cd.appendChild(el('span', 'unit', t('cd_left_unit')));
+  } else if (info.diff < 0) {
+    cd.appendChild(el('span', 'unit warn', t('cd_over_pre')));
+    cd.appendChild(el('span', 'num', String(-info.diff)));
+    cd.appendChild(el('span', 'unit', t(info.diff === -1 ? 'cd_over_suf1' : 'cd_over_suf')));
+  } else {
+    cd.appendChild(el('span', 'word', relText(info.diff)));
+  }
+  top.appendChild(cd);
+  li.appendChild(top);
+
+  var act = el('div', 'event-actions');
+  act.appendChild(button(t('btn_handled'), 'primary', function () { onHandled(ev.id); }));
+  act.appendChild(button(t('btn_edit'), '', function () { startEdit(ev.id); }));
+  act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
+  li.appendChild(act);
+
+  if (state.handle && state.handle.id === ev.id && ev.repeat === 'none') li.appendChild(buildHandlePanel(ev));
+  return li;
+}
+
+function buildHandlePanel(ev) {
+  var f = el('form', 'handle-form');
+  f.noValidate = true;
+  var inputId = 'h-' + ev.id;
+  var lab = el('label', null, t('handle_label'));
+  lab.htmlFor = inputId;
+  var inp = document.createElement('input');
+  inp.type = 'date'; inp.id = inputId; inp.min = '1900-01-01'; inp.max = '2200-12-31';
+  inp.value = state.handle.value || '';
+  inp.addEventListener('input', function () { state.handle.value = inp.value; });
+  var row = el('div', 'row');
+  var ok = el('button', 'btn small primary', t('btn_ok')); ok.type = 'submit';
+  var no = el('button', 'btn small', t('btn_cancel')); no.type = 'button';
+  no.addEventListener('click', function () { state.handle = null; render(); });
+  row.appendChild(inp); row.appendChild(ok); row.appendChild(no);
+  var hint = el('p', 'hint', t('handle_hint'));
+  var err = el('p', 'msg', ''); err.setAttribute('role', 'alert');
+  f.appendChild(lab); f.appendChild(row); f.appendChild(hint); f.appendChild(err);
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    onHandleSubmit(ev.id, inp.value, err);
+  });
+  setTimeout(function () { inp.focus(); }, 0);
+  return f;
+}
+
+function buildArchiveItem(ev) {
+  var li = el('li', 'card archive-item');
+  var top = el('div', 'event-top');
+  var main = el('div', 'event-main');
+  main.appendChild(el('h3', 'event-title', ev.name));
+  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) }) + (ev.category ? ' \u00B7 ' + ev.category : '')));
+  top.appendChild(main);
+  var act = el('div', 'event-actions');
+  act.style.marginTop = '0';
+  act.appendChild(button(t('btn_restore'), '', function () { onRestore(ev.id); }));
+  act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
+  top.appendChild(act);
+  li.appendChild(top);
+  return li;
+}
+
+/* ============ Aksi: form tambah/ubah ============ */
+function resetForm() {
+  $('event-form').reset();
+  state.editingId = null;
+  updateFormTexts();
+  $('f-cancel').hidden = true;
+}
+
+function startEdit(id) {
+  var ev = findEvent(id);
+  if (!ev) return;
+  state.editingId = id;
+  $('f-name').value = ev.name;
+  $('f-date').value = ev.date;
+  $('f-cat').value = ev.category;
+  $('f-repeat').value = ev.repeat;
+  updateFormTexts();
+  $('f-cancel').hidden = false;
+  setMsg($('form-msg'), '');
+  $('event-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('f-name').focus();
+}
+
+function fail(msg, text, focusId) {
+  setMsg(msg, text, 'err');
+  if (focusId) $(focusId).focus();
+}
+
+function onSubmit(e) {
+  e.preventDefault();
+  var msg = $('form-msg');
+  var name = $('f-name').value.trim();
+  var date = $('f-date').value;
+  var cat = $('f-cat').value.trim();
+  var repeat = $('f-repeat').value;
+
+  if (!name) return fail(msg, t('m_name_req'), 'f-name');
+  if (name.length > NAME_MAX) return fail(msg, t('m_name_long', { max: NAME_MAX }), 'f-name');
+  if (!parseISO(date)) return fail(msg, t('m_date_req', { min: MIN_YEAR, max: MAX_YEAR }), 'f-date');
+  if (cat.length > CAT_MAX) return fail(msg, t('m_cat_long', { max: CAT_MAX }), 'f-cat');
+  if (REPEATS.indexOf(repeat) === -1) return fail(msg, t('m_repeat_bad'));
+  if (CTRL.test(name) || CTRL.test(cat)) return fail(msg, t('m_ctrl'));
+
+  var savedEv = null, editingId = state.editingId, problem = null;
+  var ok = mutate(function (list) {
+    if (editingId) {
+      var found = false;
+      var next = list.map(function (x) {
+        if (x.id !== editingId) return x;
+        found = true;
+        var changed = x.date !== date || x.repeat !== repeat;
+        savedEv = { id: x.id, name: name, date: date, category: cat, repeat: repeat,
+          handled: changed ? null : x.handled, archived: x.archived && repeat === 'none' };
+        return savedEv;
+      });
+      if (!found) { problem = 'gone'; return list; }
+      return next;
+    }
+    if (list.length >= MAX_EVENTS) { problem = 'full'; return list; }
+    savedEv = { id: newId(), name: name, date: date, category: cat, repeat: repeat, handled: null, archived: false };
+    return list.concat([savedEv]);
+  });
+  if (problem === 'full') return fail(msg, t('m_full', { max: MAX_EVENTS }));
+  if (problem === 'gone') { resetForm(); render(); return fail(msg, t('m_gone')); }
+  if (!ok) return fail(msg, t('m_savefail'));
+
+  var info = describe(savedEv, dayNum(todayParts()));
+  resetForm();
+  render();
+  setMsg(msg, t('m_due', { d: formatLong(info.occ), rel: relText(info.diff).toLowerCase() }), 'ok');
+}
+
+/* ============ Aksi: sudah ditangani ============ */
+function onHandled(id) {
+  var ev = findEvent(id);
+  if (!ev) return;
+  var msg = $('form-msg');
+  if (ev.repeat === 'none') {
+    state.handle = { id: id, value: '' };
+    render();
+    return;
+  }
+  var tn = dayNum(todayParts());
+  var curISO = toISO(describe(ev, tn).occ);
+  var updated = null;
+  var ok = mutate(function (list) {
+    return list.map(function (x) {
+      if (x.id !== id) return x;
+      updated = { id: x.id, name: x.name, date: x.date, category: x.category, repeat: x.repeat, handled: curISO, archived: false };
+      return updated;
+    });
+  });
+  if (!ok || !updated) return fail(msg, t('m_savefail'));
+  var nx = describe(updated, tn);
+  render();
+  setMsg(msg, t('m_handled_next', { name: ev.name, d: formatLong(nx.occ), rel: relText(nx.diff).toLowerCase() }), 'ok');
+}
+
+function onHandleSubmit(id, value, errNode) {
+  var msg = $('form-msg');
+  var ev = findEvent(id);
+  if (!ev) { state.handle = null; render(); return; }
+  var tn = dayNum(todayParts());
+  var archive = value === '';
+  if (!archive) {
+    var p = parseISO(value);
+    if (!p) return setMsg(errNode, t('m_hdate_bad'), 'err');
+    if (dayNum(p) < tn) return setMsg(errNode, t('m_hdate_past'), 'err');
+  }
+  var ok = mutate(function (list) {
+    return list.map(function (x) {
+      if (x.id !== id) return x;
+      return archive
+        ? { id: x.id, name: x.name, date: x.date, category: x.category, repeat: 'none', handled: null, archived: true }
+        : { id: x.id, name: x.name, date: value, category: x.category, repeat: 'none', handled: null, archived: false };
+    });
+  });
+  if (!ok) return setMsg(errNode, t('m_savefail'), 'err');
+  state.handle = null;
+  render();
+  if (archive) {
+    setMsg(msg, t('m_archived', { name: ev.name }), 'ok');
+  } else {
+    var np = parseISO(value);
+    setMsg(msg, t('m_moved', { name: ev.name, d: formatLong(np), rel: relText(dayNum(np) - tn).toLowerCase() }), 'ok');
+  }
+}
+
+function onRestore(id) {
+  var ok = mutate(function (list) {
+    return list.map(function (x) {
+      return x.id === id ? { id: x.id, name: x.name, date: x.date, category: x.category, repeat: x.repeat, handled: null, archived: false } : x;
+    });
+  });
+  if (!ok) return fail($('form-msg'), t('m_savefail'));
+  render();
+  setMsg($('form-msg'), t('m_restored'), 'ok');
+}
+
+function onDelete(id) {
+  var ev = findEvent(id);
+  if (!ev) return;
+  if (!window.confirm(t('c_delete', { name: ev.name }))) return;
+  var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
+  if (!ok) return fail($('form-msg'), t('m_savefail'));
+  if (state.editingId === id) resetForm();
+  if (state.handle && state.handle.id === id) state.handle = null;
+  render();
+  setMsg($('form-msg'), t('m_deleted'), 'ok');
+}
+
+/* ============ Ekspor / impor ============ */
+function exportData() {
+  var list = loadEvents();
+  var payload = { app: 'how-many-days', version: 1, exportedAt: new Date().toISOString(), events: list };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'how-many-days-' + toISO(todayParts()) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  setMsg($('backup-msg'), t('m_export', { n: list.length, file: a.download }), 'ok');
+}
+
+// Mengembalikan {ok:true, events} atau {ok:false, error}. Satu isian salah menolak seluruh file.
+function parseImport(text) {
+  var data;
+  try { data = JSON.parse(text); } catch (e) { return { ok: false, error: t('i_notjson') }; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: t('i_shape') };
+  if (data.app !== 'how-many-days') return { ok: false, error: t('i_app') };
+  if (data.version !== 1) return { ok: false, error: t('i_version') };
+  if (!Array.isArray(data.events)) return { ok: false, error: t('i_events') };
+  if (data.events.length > MAX_EVENTS) return { ok: false, error: t('i_many', { max: MAX_EVENTS }) };
+  var out = [], seen = new Set();
+  for (var i = 0; i < data.events.length; i++) {
+    var v = validateEvent(data.events[i]);
+    if (!v.ok) return { ok: false, error: t('i_item', { n: i + 1, why: v.error }) };
+    if (seen.has(v.ev.id)) return { ok: false, error: t('i_item', { n: i + 1, why: t('i_dup') }) };
+    seen.add(v.ev.id);
+    out.push(v.ev);
+  }
+  return { ok: true, events: out };
+}
+
+function onImportFile(file) {
+  var msg = $('backup-msg');
+  if (!file) return;
+  if (file.size > MAX_IMPORT_BYTES) return setMsg(msg, t('i_prefix') + t('i_big'), 'err');
+  var reader = new FileReader();
+  reader.onerror = function () { setMsg(msg, t('i_prefix') + t('i_read'), 'err'); };
+  reader.onload = function () {
+    var res = parseImport(String(reader.result));
+    if (!res.ok) return setMsg(msg, t('i_prefix') + res.error, 'err');
+    var current = loadEvents().length;
+    if (current > 0 && !window.confirm(t('i_confirm', { cur: current, n: res.events.length }))) {
+      return setMsg(msg, t('i_cancelled'), '');
+    }
+    if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
+    state.events = res.events;
+    state.handle = null;
+    resetForm();
+    render();
+    setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
+  };
+  reader.readAsText(file);
+}
+
+/* ============ Segarkan saat tab aktif lagi ============ */
+function refresh() {
+  state.events = loadEvents();
+  if (signature() !== state.sig) render();
+}
+
+/* ============ Inisialisasi ============ */
+function init() {
+  $('event-form').addEventListener('submit', onSubmit);
+  $('f-cancel').addEventListener('click', function () { resetForm(); setMsg($('form-msg'), ''); });
+  $('btn-export').addEventListener('click', exportData);
+  $('btn-import').addEventListener('click', function () { $('file-import').click(); });
+  $('file-import').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    onImportFile(f);
+    e.target.value = '';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.addEventListener('focus', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('storage', function (e) { if (e.key === STORAGE_KEY) refresh(); });
+  setInterval(refresh, 60000); // menangkap pergantian hari saat tab tetap terbuka
+
+  loadLang();
+  state.events = loadEvents();
+  applyStatic();
+  render();
+  if (!storageOk) setMsg($('form-msg'), t('m_nostorage'), 'err');
+}
+init();
+</script>
+</body>
+</html>
