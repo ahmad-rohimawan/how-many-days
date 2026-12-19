@@ -786,7 +786,9 @@ function mutate(fn, skipUndo) {
   var next = fn(list);
   var snap = JSON.stringify(list);
   if (!saveEvents(next)) return false;
-  if (!skipUndo) pushUndo(snap);
+  /* Langkah yang tidak bisa dikembalikan (tambah, hapus) mengosongkan riwayat,
+     supaya Kembalikan tidak memulihkan daftar lama dan menghilangkan perubahan itu. */
+  if (skipUndo) state.undo = []; else pushUndo(snap);
   state.events = next;
   return true;
 }
@@ -1600,7 +1602,7 @@ function onDelete(id) {
   var ev = findEvent(id);
   if (!ev) return;
   askConfirm(t('c_delete', { name: ev.name }), t('btn_delete'), true, function () {
-    var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
+    var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); }, true);
     if (!ok) return fail($('form-msg'), t('m_savefail'));
     if (state.editingId === id) resetForm();
     render();
