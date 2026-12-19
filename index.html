@@ -331,8 +331,18 @@ var MONTHS = {
 var CATS = {
   id: ['Acara', 'Asuransi', 'Cicilan', 'Dokumen', 'Garansi', 'Hiburan', 'Investasi', 'Keluarga', 'Kendaraan', 'Kesehatan', 'Kontrak', 'Langganan', 'Pajak', 'Pekerjaan', 'Pendidikan', 'Perjalanan', 'Rumah', 'Tagihan', 'Ulang Tahun', 'Utilitas', 'Lainnya'],
   en: ['Event', 'Insurance', 'Installment', 'Document', 'Warranty', 'Entertainment', 'Investment', 'Family', 'Vehicle', 'Health', 'Contract', 'Subscription', 'Tax', 'Work', 'Education', 'Travel', 'Home', 'Bill', 'Birthday', 'Utilities', 'Other'],
-  old: ['Bills', 'Installments', 'Subscriptions', 'Taxes', 'Documents', 'Birthdays']
+  old: { 'Bills': 'Bill', 'Installments': 'Installment', 'Subscriptions': 'Subscription', 'Taxes': 'Tax', 'Documents': 'Document', 'Birthdays': 'Birthday' }
 };
+// Kategori rekomendasi diterjemahkan mengikuti bahasa aktif; teks kustom ditampilkan apa adanya.
+function catLabel(v) {
+  if (!v) return v;
+  var lv = String(v).toLowerCase(), i;
+  for (var k in CATS.old) { if (k.toLowerCase() === lv) { lv = CATS.old[k].toLowerCase(); break; } }
+  for (i = 0; i < CATS.id.length; i++) {
+    if (CATS.id[i].toLowerCase() === lv || CATS.en[i].toLowerCase() === lv) return CATS[lang][i];
+  }
+  return v;
+}
 var DAYS = {
   id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -745,7 +755,7 @@ function render() {
 
   // Saran kategori dari kategori yang pernah dipakai
   var cats = {}, dl = $('cat-list');
-  state.events.forEach(function (ev) { if (ev.category) cats[ev.category] = true; });
+  state.events.forEach(function (ev) { if (ev.category) cats[catLabel(ev.category)] = true; });
   dl.replaceChildren();
   Object.keys(cats).sort(function (a, b) { return a.localeCompare(b, lang); }).forEach(function (c) {
     var o = document.createElement('option'); o.value = c; dl.appendChild(o);
@@ -797,7 +807,7 @@ function buildCard(it) {
   var main = el('div', 'event-main');
   main.appendChild(el('h3', 'event-title', ev.name));
   main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (repeatLabel(ev.repeat) ? ' \u00B7 ' + repeatLabel(ev.repeat) : '')));
-  if (ev.category) main.appendChild(el('span', 'cat-tag', ev.category));
+  if (ev.category) main.appendChild(el('span', 'cat-tag', catLabel(ev.category)));
   top.appendChild(main);
 
   var cd = el('p', 'countdown');
@@ -857,7 +867,7 @@ function buildArchiveItem(ev) {
   var top = el('div', 'event-top');
   var main = el('div', 'event-main');
   main.appendChild(el('h3', 'event-title', ev.name));
-  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) }) + (ev.category ? ' \u00B7 ' + ev.category : '')));
+  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) }) + (ev.category ? ' \u00B7 ' + catLabel(ev.category) : '')));
   top.appendChild(main);
   var act = el('div', 'event-actions');
   act.style.marginTop = '0';
@@ -877,7 +887,7 @@ function makeCategoryChips(inp) {
 
   function recommended(v) {
     var lv = String(v).toLowerCase();
-    return CATS.id.concat(CATS.en, CATS.old).some(function (c) { return c.toLowerCase() === lv; });
+    return CATS.id.concat(CATS.en, Object.keys(CATS.old)).some(function (c) { return c.toLowerCase() === lv; });
   }
   function remembered() {
     var n = {};
