@@ -103,7 +103,15 @@
     .field.full.f-date-box { grid-column: 1; grid-row: 2 / span 2; }
     .field.full.f-repeat-box { grid-column: 2; grid-row: 2; }
     .field.full.f-cat-box { grid-column: 2; grid-row: 3; }
-    ul.events { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @media (min-width: 800px) {
+    .event-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 24px; padding: 14px 20px; }
+    .event-card > .event-top { display: contents; }
+    .event-card .event-main { grid-column: 1; }
+    .event-card .countdown { grid-column: 2; max-width: none; width: 108px; box-sizing: border-box; }
+    .event-card > .event-actions { grid-column: 3; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; }
+    .event-card .event-actions .btn.danger { margin-left: 0; }
+    .event-card > .handle-form { grid-column: 1 / -1; }
   }
 
 
