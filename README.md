@@ -95,6 +95,9 @@ Import replaces all current data and asks for confirmation when data already exi
 - **Not encrypted.** Data in `localStorage` and the export file are plain text, and anyone with access to your browser profile can read them. Do not enter card numbers, passwords or other sensitive data.
 - **Security is not guaranteed.** All user input and imported content is rendered with `textContent` (the code never uses `innerHTML`), and a Content Security Policy is set through a meta tag. GitHub Pages cannot send custom headers, so header-only directives such as `frame-ancestors` have no effect.
 
+## Feedback and requests
+Suggestions and other requests are welcome. Please email [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).
+
 ## Credits
 Built together with Claude (Anthropic).
 

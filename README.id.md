@@ -95,6 +95,9 @@ Impor mengganti seluruh data yang ada dan meminta konfirmasi jika sudah ada data
 - **Tidak terenkripsi.** Data di `localStorage` dan file ekspor berupa teks biasa, dan siapa pun yang memegang profil browser Anda bisa membacanya. Jangan mengisi nomor kartu, kata sandi, atau data sensitif lain.
 - **Keamanan tidak dijamin.** Semua isian dan isi file impor ditampilkan dengan `textContent` (kode tidak memakai `innerHTML`), dan Content Security Policy dipasang lewat meta tag. GitHub Pages tidak bisa mengirim header kustom, sehingga direktif yang hanya berlaku lewat header, seperti `frame-ancestors`, tidak berfungsi.
 
+## Saran dan permintaan
+Saran dan permintaan lain dapat disampaikan melalui email ke [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).
+
 ## Kredit
 Dibuat bersama Claude (Anthropic).
 
