@@ -360,7 +360,7 @@ var I18N = {
     rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
     lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
-    btn_undo: 'Urungkan', m_undone: 'Perubahan terakhir diurungkan.',
+    btn_undo: 'Kembalikan', undo_title: 'Kembalikan perubahan terakhir', m_undone: 'Perubahan terakhir dikembalikan.',
     btn_save: 'Simpan Item', btn_save_edit: 'Simpan Perubahan', btn_cancel: 'Batal',
     h_events: 'Item', count: '{n} item', count1: '{n} item',
     empty_title: 'Tambah item pertamamu',
@@ -437,7 +437,7 @@ var I18N = {
     rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
     lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
-    btn_undo: 'Undo', m_undone: 'Last change undone.',
+    btn_undo: 'Undo', undo_title: 'Undo the last change', m_undone: 'Last change undone.',
     btn_save: 'Save Item', btn_save_edit: 'Save Changes', btn_cancel: 'Cancel',
     h_events: 'Items', count: '{n} items', count1: '{n} item',
     empty_title: 'Add your first item',
@@ -727,6 +727,7 @@ function onUndo() {
 function updateUndoBtn() {
   var b = $('undo-btn'), n = state.undo.length;
   b.hidden = n === 0;
+  b.title = t('undo_title');
   b.textContent = t('btn_undo') + (n > 1 ? ' (' + n + ')' : '');
 }
 
