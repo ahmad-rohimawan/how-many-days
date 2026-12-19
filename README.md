@@ -103,4 +103,4 @@ Suggestions and other requests are welcome. Please email [mail@ahmad-rohimawan.m
 Built together with Claude (Anthropic).
 
 ## License
-MIT. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE](LICENSE).
