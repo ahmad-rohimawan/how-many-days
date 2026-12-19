@@ -109,7 +109,8 @@
     .event-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 28px; padding: 14px 20px; }
     .event-card > .event-top { display: contents; }
     .event-card .event-main { grid-column: 1; grid-row: 1; }
-    .event-card .countdown { grid-column: 3; grid-row: 1; max-width: none; width: 108px; box-sizing: border-box; }
+    .event-card .countdown { grid-column: 3; grid-row: 1; max-width: none; width: 132px; box-sizing: border-box; padding-left: 8px; padding-right: 8px; }
+    .event-card .countdown .word { font-size: 20px; overflow-wrap: anywhere; }
     .event-card > .event-actions { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; }
     .event-card .event-actions .btn.danger { margin-left: 0; }
     .event-card > .handle-form { grid-column: 1 / -1; grid-row: 2; }
@@ -261,10 +262,23 @@
   .empty p { margin: 0; font-size: 18px; font-weight: 600; }
   .empty .hint { margin-top: 6px; font-weight: 400; font-size: 14px; }
 
-  details.archive { margin-top: 28px; }
-  details.archive summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+  details.archive { margin-top: 32px; }
+  details.archive summary { cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none; padding: 8px 0; font-size: 18px; font-weight: 700; }
+  details.archive summary::-webkit-details-marker { display: none; }
+  details.archive summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .2s ease; margin: 0 4px 0 2px; }
+  details.archive[open] summary::before { transform: rotate(45deg); }
+  details.archive summary:hover::before { border-color: var(--accent); }
+  details.archive summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
   details.archive ul { margin-top: 8px; }
-  .archive-item { padding: 12px 16px; border-left: 4px solid var(--border); }
+  .archive-item { padding: 14px 20px; border-left: 4px solid var(--border); }
+  .archive-item .event-top { align-items: center; }
+  .archive-item .event-title { color: var(--muted); }
+  .archive-item .event-actions { margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; flex: none; }
+  .archive-item .event-actions .btn.danger { margin-left: 0; }
+  @media (max-width: 560px) {
+    .archive-item .event-top { flex-direction: column; align-items: stretch; gap: 10px; }
+    .archive-item .event-actions { padding-top: 10px; border-top: 1px solid var(--border); }
+  }
 
   .backup-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   input[type="file"].hidden { display: none; }
@@ -997,11 +1011,11 @@ function buildArchiveItem(ev) {
   var li = el('li', 'card archive-item');
   var top = el('div', 'event-top');
   var main = el('div', 'event-main');
+  if (ev.category) main.appendChild(el('p', 'cat-eyebrow', catLabel(ev.category)));
   main.appendChild(el('h3', 'event-title', ev.name));
-  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) }) + (ev.category ? ' \u00B7 ' + catLabel(ev.category) : '')));
+  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) })));
   top.appendChild(main);
   var act = el('div', 'event-actions');
-  act.style.marginTop = '0';
   act.appendChild(button(t('btn_restore'), '', function () { onRestore(ev.id); }));
   act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
   top.appendChild(act);
@@ -1020,6 +1034,7 @@ var TOUR = {
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
     { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
     { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Salah klik?', b: 'Setelah ada perubahan, tombol Kembalikan muncul di samping jumlah item. Klik untuk mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup). Tombol Simpan di sebelahnya menghapus riwayat itu.' },
+    { sel: '#archive', alt: '.list-head', t: 'Arsip', b: 'Item sekali yang kamu kosongkan tanggalnya saat menekan Sudah ditangani dipindahkan ke sini, bukan dihapus. Bagian ini baru muncul setelah ada item yang diarsipkan. Buka dengan menekan judulnya, lalu Kembalikan untuk memunculkannya lagi di daftar, atau Hapus untuk membuangnya.' },
     { sel: '#backup-title', up: '.card', t: 'Cadangan data', b: 'Data hanya tersimpan di browser ini. Ekspor ke JSON secara berkala, dan impor kembali jika berpindah browser atau perangkat.' },
     { sel: '.ctrl', t: 'Bahasa dan tema', b: 'Ganti EN atau ID di sini, serta mode gelap atau terang. Tombol i ini membuka panduan lagi kapan saja.' }
   ],
@@ -1032,6 +1047,7 @@ var TOUR = {
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
     { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
     { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Clicked by mistake?', b: 'Once you change something, an Undo button appears next to the item count. It reverses the last change, one step at a time (up to 30 steps, while the page stays open). Keep next to it clears that history.' },
+    { sel: '#archive', alt: '.list-head', t: 'Archive', b: 'A one-time item you leave without a new date when pressing Mark as handled is moved here instead of being deleted. This section only appears once something is archived. Press its title to open it, then Restore to bring the item back to the list, or Delete to remove it.' },
     { sel: '#backup-title', up: '.card', t: 'Data backup', b: 'Data is stored only in this browser. Export to JSON regularly, and import it back if you switch browser or device.' },
     { sel: '.ctrl', t: 'Language and theme', b: 'Switch EN or ID here, and dark or light mode. The i button opens this guide again any time.' }
   ]
