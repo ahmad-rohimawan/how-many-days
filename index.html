@@ -45,9 +45,9 @@
   .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   header h1 { flex: 1; min-width: 0; }
-  .clock { flex: none; text-align: right; line-height: 1.25; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .clock b { display: block; color: var(--text); font-size: 15px; font-weight: 600; }
-  @media (max-width: 560px) { header { flex-wrap: wrap; } .clock { order: 5; flex-basis: 100%; text-align: left; display: flex; gap: 8px; align-items: baseline; } .clock b { display: inline; } }
+  .clock { flex: none; text-align: right; line-height: 1.3; color: var(--text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .clock span { display: block; }
+  @media (max-width: 560px) { header { flex-wrap: wrap; } .clock { order: 5; flex-basis: 100%; text-align: left; display: flex; gap: 8px; align-items: baseline; } .clock span { display: inline; } }
   .ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
   .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
   .lang { width: 68px; padding: 3px; display: flex; }
@@ -231,7 +231,7 @@
   <header>
     <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
     <h1 data-i18n="app_title">How Many Days?</h1>
-    <div class="clock" id="clock"><b id="clock-time"></b><span id="clock-date"></span></div>
+    <div class="clock" id="clock"><span id="clock-date"></span><span id="clock-time"></span></div>
     <div class="ctrl">
       <button type="button" class="lang" id="lang-btn" data-i18n-aria="lang_group" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
       <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
@@ -690,7 +690,7 @@ function mutate(fn) {
 var clockDay = '';
 function tickClock() {
   var n = new Date(), p = todayParts();
-  $('clock-time').textContent = pad(n.getHours()) + (lang === 'id' ? '.' : ':') + pad(n.getMinutes());
+  $('clock-time').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes());
   $('clock-date').textContent = formatLong(p);
   var key = toISO(p);
   if (clockDay && key !== clockDay) { clockDay = key; render(); } else { clockDay = key; }
