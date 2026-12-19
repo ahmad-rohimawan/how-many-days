@@ -82,6 +82,15 @@
     border-radius: var(--radius);
   }
   .panel { padding: 20px; margin-bottom: 20px; }
+  .panel-h { margin: 0; font-size: 18px; }
+  .panel-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 32px; padding: 0; background: none; border: 0; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; border-radius: 8px; }
+  .panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .panel-toggle .chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .2s; flex: none; }
+  .panel-toggle[aria-expanded="true"] .chev { transform: rotate(-135deg); margin-top: 4px; }
+  .panel-toggle:hover .chev { border-color: var(--text); }
+  #form-body { margin-top: 12px; }
+  #form-body[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .panel-toggle .chev { transition: none; } }
 
   /* Form */
   form.event-form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
@@ -124,10 +133,18 @@
   .link-btn:hover { text-decoration: underline; }
   .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (pointer: coarse) { .link-btn { min-height: 44px; padding: 10px 8px; } }
+  /* Dialog konfirmasi */
+  dialog.confirm { border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); padding: 20px 22px 16px; width: min(400px, calc(100vw - 32px)); box-shadow: 0 16px 48px rgba(0,0,0,.5); }
+  dialog.confirm::backdrop { background: rgba(0,0,0,.55); }
+  dialog.confirm h3 { margin: 0 0 8px; font-size: 18px; }
+  dialog.confirm p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
   /* Panduan (tur) */
   .tour-hl { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 14px; transition: outline-color .2s; }
   .tour { position: fixed; z-index: 60; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
   .tour[hidden] { display: none; }
+  .tour-demo { margin-top: 12px; }
+  .tour-demo-label { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
   .tour-step { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
   .tour h3 { margin: 0 0 6px; font-size: 17px; outline: none; }
   .tour p.tour-body { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--text); }
@@ -265,7 +282,8 @@
   <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript. / This app requires JavaScript.</p></noscript>
 
   <section class="panel" aria-labelledby="form-title">
-    <h2 id="form-title">Tambah Item</h2>
+    <h2 class="panel-h"><button type="button" class="panel-toggle" id="form-toggle" aria-expanded="false" aria-controls="form-body"><span id="form-title">Tambah Item</span><span class="chev" aria-hidden="true"></span></button></h2>
+    <div id="form-body" hidden>
     <form id="event-form" class="event-form" novalidate>
       <div class="field full">
         <label for="f-name" data-i18n="lbl_name">Nama Item</label>
@@ -297,6 +315,7 @@
         <button type="button" class="btn" id="f-cancel" data-i18n="btn_cancel" hidden>Batal</button>
       </div>
     </form>
+    </div>
     <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
   </section>
 
@@ -325,6 +344,14 @@
   <p class="contact"><span data-i18n="contact_lead">Saran dan permintaan lain dapat disampaikan melalui email ke</span> <a href="mailto:mail@ahmad-rohimawan.my.id">mail@ahmad-rohimawan.my.id</a>.</p>
 </div>
 
+<dialog class="confirm" id="confirm-dlg" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <h3 id="confirm-title"></h3>
+  <p id="confirm-text"></p>
+  <div class="confirm-actions">
+    <button type="button" class="btn small" id="confirm-no"></button>
+    <button type="button" class="btn small" id="confirm-ok"></button>
+  </div>
+</dialog>
 <div class="tour" id="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
   <p class="tour-step" id="tour-step"></p>
   <h3 id="tour-title" tabindex="-1"></h3>
@@ -389,6 +416,8 @@ var I18N = {
     rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
     lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
+    tour_demo_name: 'Contoh: Tagihan listrik', tour_demo_label: 'Contoh tampilan (bukan datamu)',
+    confirm_title: 'Apakah kamu yakin?', confirm_import: 'Impor',
     info_aria: 'Panduan penggunaan', tour_step: 'Langkah {n} dari {m}', tour_next: 'Lanjut', tour_back: 'Mundur', tour_skip: 'Lewati', tour_done: 'Selesai',
     btn_keep: 'Simpan', keep_title: 'Simpan perubahan dan hapus riwayat Kembalikan', m_kept: 'Perubahan disimpan. Riwayat Kembalikan dihapus.',
     btn_undo: 'Kembalikan', undo_title: 'Kembalikan perubahan terakhir', m_undone: 'Perubahan terakhir dikembalikan.',
@@ -468,6 +497,8 @@ var I18N = {
     rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
     lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
+    tour_demo_name: 'Example: Electricity bill', tour_demo_label: 'Preview (not your data)',
+    confirm_title: 'Are you sure?', confirm_import: 'Import',
     info_aria: 'How to use', tour_step: 'Step {n} of {m}', tour_next: 'Next', tour_back: 'Back', tour_skip: 'Skip', tour_done: 'Done',
     btn_keep: 'Keep', keep_title: 'Keep the changes and clear the Undo history', m_kept: 'Changes kept. Undo history cleared.',
     btn_undo: 'Undo', undo_title: 'Undo the last change', m_undone: 'Last change undone.',
@@ -958,9 +989,9 @@ var TOUR = {
     { sel: '.seg', t: 'Pengulangan', b: 'Pilih Tidak ada, Bulanan, atau Tahunan. Item bulanan tanggal 29 sampai 31 jatuh di hari terakhir pada bulan yang lebih pendek.' },
     { sel: '.chips', t: 'Kategori', b: 'Pilih salah satu saran, atau tekan + Kustom untuk menulis sendiri. Kategori buatanmu tersimpan dan muncul sebagai pilihan berikutnya. Boleh dikosongkan.' },
     { sel: '#f-submit', t: 'Simpan', b: 'Tekan Simpan Item. Item langsung masuk daftar di bawah, diurutkan dari tanggal yang paling dekat.' },
-    { sel: '#list-root', alt: '.list-head', t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
-    { sel: '.event-actions', alt: '.list-head', t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
-    { sel: '#undo-btn', alt: '.list-head', t: 'Salah klik?', b: 'Tombol Kembalikan di samping jumlah item mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup).' },
+    { sel: '#list-root', alt: '.list-head', demo: true, t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
+    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
+    { sel: '#undo-btn', alt: '.list-head', t: 'Salah klik?', b: 'Setelah ada perubahan, tombol Kembalikan muncul di samping jumlah item. Klik untuk mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup). Tombol Simpan di sebelahnya menghapus riwayat itu.' },
     { sel: '#backup-title', up: '.card', t: 'Cadangan data', b: 'Data hanya tersimpan di browser ini. Ekspor ke JSON secara berkala, dan impor kembali jika berpindah browser atau perangkat.' },
     { sel: '.ctrl', t: 'Bahasa dan tema', b: 'Ganti EN atau ID di sini, serta mode gelap atau terang. Tombol i ini membuka panduan lagi kapan saja.' }
   ],
@@ -970,20 +1001,37 @@ var TOUR = {
     { sel: '.seg', t: 'Repeat', b: 'Choose None, Monthly or Yearly. A monthly item on the 29th to 31st falls on the last day of shorter months.' },
     { sel: '.chips', t: 'Category', b: 'Pick a suggestion, or press + Custom to write your own. Categories you create are remembered and shown as choices next time. Optional.' },
     { sel: '#f-submit', t: 'Save', b: 'Press Save Item. It appears in the list below, sorted from the nearest date.' },
-    { sel: '#list-root', alt: '.list-head', t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
-    { sel: '.event-actions', alt: '.list-head', t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
-    { sel: '#undo-btn', alt: '.list-head', t: 'Clicked by mistake?', b: 'The Undo button next to the item count reverses the last change, one step at a time (up to 30 steps, while the page stays open).' },
+    { sel: '#list-root', alt: '.list-head', demo: true, t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
+    { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
+    { sel: '#undo-btn', alt: '.list-head', t: 'Clicked by mistake?', b: 'Once you change something, an Undo button appears next to the item count. It reverses the last change, one step at a time (up to 30 steps, while the page stays open). Keep next to it clears that history.' },
     { sel: '#backup-title', up: '.card', t: 'Data backup', b: 'Data is stored only in this browser. Export to JSON regularly, and import it back if you switch browser or device.' },
     { sel: '.ctrl', t: 'Language and theme', b: 'Switch EN or ID here, and dark or light mode. The i button opens this guide again any time.' }
   ]
 };
-var tour = { i: 0, open: false, hl: null };
+var tour = { i: 0, open: false, hl: null, formWas: false, demo: null };
 function tourTarget(st) {
-  var e = document.querySelector(st.sel);
+  var e = (st.demo && tour.demo && st.sel === '#list-root') ? tour.demo : document.querySelector(st.sel);
   if (e && st.up) e = e.closest(st.up) || e;
   if (!e || e.hidden || e.offsetParent === null) e = st.alt ? document.querySelector(st.alt) : null;
   return e;
 }
+// Kartu contoh agar langkah daftar tetap bisa dijelaskan saat belum ada item.
+function tourDemoOn() {
+  if (tour.demo || document.querySelector('#list-root .event-card')) return;
+  var tn = dayNum(todayParts());
+  var ev = { id: 'demo', name: t('tour_demo_name'), date: toISO(fromDayNum(tn + 5)), category: CATS[lang][CATS.id.indexOf('Tagihan')], repeat: 'monthly', handled: null, archived: false };
+  var wrap = el('div', 'tour-demo');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.inert = true;
+  wrap.appendChild(el('p', 'tour-demo-label', t('tour_demo_label')));
+  var ul = el('ul', 'events');
+  ul.appendChild(buildCard({ ev: ev, info: describe(ev, tn) }));
+  wrap.appendChild(ul);
+  var root = $('list-root');
+  root.parentNode.insertBefore(wrap, root.nextSibling);
+  tour.demo = wrap;
+}
+function tourDemoOff() { if (tour.demo) { tour.demo.remove(); tour.demo = null; } }
 function tourClearHl() { if (tour.hl) { tour.hl.classList.remove('tour-hl'); tour.hl = null; } }
 function tourShow() {
   var steps = TOUR[lang], st = steps[tour.i];
@@ -998,6 +1046,8 @@ function tourShow() {
   dots.replaceChildren();
   steps.forEach(function (_, k) { dots.appendChild(el('i', k === tour.i ? 'on' : '')); });
   tourClearHl();
+  if (st.demo) tourDemoOn(); else tourDemoOff();
+  if (['#f-name', '.wheel', '.seg', '.chips', '#f-submit'].indexOf(st.sel) !== -1) setFormOpen(true);
   var tg = tourTarget(st);
   if (tg) {
     tg.classList.add('tour-hl');
@@ -1007,13 +1057,15 @@ function tourShow() {
   }
 }
 function tourOpen() {
-  tour.i = 0; tour.open = true;
+  tour.i = 0; tour.open = true; tour.formWas = formOpen();
   $('tour').hidden = false;
   tourShow();
   $('tour-next').focus({ preventScroll: true });
 }
 function tourClose() {
   tour.open = false;
+  tourDemoOff();
+  if (!tour.formWas && !state.editingId) setFormOpen(false);
   $('tour').hidden = true;
   tourClearHl();
   $('info-btn').focus({ preventScroll: true });
@@ -1364,6 +1416,12 @@ function refreshWheels() {
 }
 
 /* ============ Aksi: form tambah/ubah ============ */
+function setFormOpen(open, focus) {
+  $('form-body').hidden = !open;
+  $('form-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && focus) $('f-name').focus({ preventScroll: true });
+}
+function formOpen() { return !$('form-body').hidden; }
 function resetForm() {
   $('event-form').reset();
   state.editingId = null;
@@ -1375,6 +1433,7 @@ function startEdit(id) {
   var ev = findEvent(id);
   if (!ev) return;
   state.editingId = id;
+  setFormOpen(true);
   $('f-name').value = ev.name;
   $('f-date').value = ev.date;
   $('f-cat').value = ev.category;
@@ -1431,6 +1490,7 @@ function onSubmit(e) {
 
   var info = describe(savedEv, dayNum(todayParts()));
   resetForm();
+  setFormOpen(false);
   render();
   setMsg(msg, t('m_due', { d: formatLong(info.occ), rel: relText(info.diff).toLowerCase() }), 'ok');
 }
@@ -1502,16 +1562,37 @@ function onRestore(id) {
   setMsg($('form-msg'), t('m_restored'), 'ok');
 }
 
+// Dialog konfirmasi milik aplikasi (pengganti window.confirm, yang judulnya memakai nama situs).
+function askConfirm(text, okLabel, danger, onOk, onCancel) {
+  var d = $('confirm-dlg'), ok = $('confirm-ok'), no = $('confirm-no');
+  $('confirm-title').textContent = t('confirm_title');
+  $('confirm-text').textContent = text;
+  ok.textContent = okLabel;
+  ok.className = 'btn small ' + (danger ? 'danger' : 'primary');
+  no.textContent = t('btn_cancel');
+  d.returnValue = '';
+  ok.onclick = function () { d.close('ok'); };
+  no.onclick = function () { d.close('no'); };
+  d.onclick = function (e) { if (e.target === d) d.close('no'); };
+  d.onclose = function () {
+    var yes = d.returnValue === 'ok';
+    d.onclose = null;
+    if (yes) onOk(); else if (onCancel) onCancel();
+  };
+  d.showModal();
+  no.focus();
+}
 function onDelete(id) {
   var ev = findEvent(id);
   if (!ev) return;
-  if (!window.confirm(t('c_delete', { name: ev.name }))) return;
-  var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
-  if (!ok) return fail($('form-msg'), t('m_savefail'));
-  if (state.editingId === id) resetForm();
-  if (state.handle && state.handle.id === id) state.handle = null;
-  render();
-  setMsg($('form-msg'), t('m_deleted'), 'ok');
+  askConfirm(t('c_delete', { name: ev.name }), t('btn_delete'), true, function () {
+    var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
+    if (!ok) return fail($('form-msg'), t('m_savefail'));
+    if (state.editingId === id) resetForm();
+    if (state.handle && state.handle.id === id) state.handle = null;
+    render();
+    setMsg($('form-msg'), t('m_deleted'), 'ok');
+  });
 }
 
 /* ============ Ekspor / impor ============ */
@@ -1560,17 +1641,22 @@ function onImportFile(file) {
     var res = parseImport(String(reader.result));
     if (!res.ok) return setMsg(msg, t('i_prefix') + res.error, 'err');
     var current = loadEvents().length;
-    if (current > 0 && !window.confirm(t('i_confirm', { cur: current, n: res.events.length }))) {
-      return setMsg(msg, t('i_cancelled'), '');
+    function apply() {
+      var before = JSON.stringify(state.events);
+      if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
+      pushUndo(before);
+      state.events = res.events;
+      state.handle = null;
+      resetForm();
+      render();
+      setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
     }
-    var before = JSON.stringify(state.events);
-    if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
-    pushUndo(before);
-    state.events = res.events;
-    state.handle = null;
-    resetForm();
-    render();
-    setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
+    if (current > 0) {
+      askConfirm(t('i_confirm', { cur: current, n: res.events.length }), t('confirm_import'), true, apply,
+        function () { setMsg(msg, t('i_cancelled'), ''); });
+    } else {
+      apply();
+    }
   };
   reader.readAsText(file);
 }
@@ -1584,7 +1670,7 @@ function refresh() {
 /* ============ Inisialisasi ============ */
 function init() {
   $('event-form').addEventListener('submit', onSubmit);
-  $('f-cancel').addEventListener('click', function () { resetForm(); setMsg($('form-msg'), ''); });
+  $('f-cancel').addEventListener('click', function () { resetForm(); setFormOpen(false); setMsg($('form-msg'), ''); });
   $('btn-export').addEventListener('click', exportData);
   $('btn-import').addEventListener('click', function () { $('file-import').click(); });
   $('file-import').addEventListener('change', function (e) {
@@ -1592,6 +1678,7 @@ function init() {
     onImportFile(f);
     e.target.value = '';
   });
+  $('form-toggle').addEventListener('click', function () { setFormOpen(!formOpen(), true); });
   $('undo-btn').addEventListener('click', onUndo);
   $('keep-btn').addEventListener('click', onKeep);
   tourInit();
@@ -1607,6 +1694,7 @@ function init() {
   loadTheme();
   applyTheme();
   state.events = loadEvents();
+  setFormOpen(state.events.length === 0 || location.hash === '#add');
   applyStatic();
   tickClock();
   var hdr = document.querySelector('header');
