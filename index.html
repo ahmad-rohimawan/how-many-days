@@ -75,6 +75,20 @@
   form.event-form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field.full { grid-column: 1 / -1; }
+
+  /* Roda tanggal (gulir) */
+  .wheel { position: relative; display: grid; grid-template-columns: 64px 1fr 88px; max-width: 380px; height: 180px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .wheel::before { content: ""; position: absolute; left: 6px; right: 6px; top: 71px; height: 36px; border-radius: 9px; background: rgba(127,127,127,.20); pointer-events: none; }
+  .wcol { position: relative; height: 178px; padding: 71px 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; cursor: grab; outline: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  .wcol::-webkit-scrollbar { display: none; }
+  .wcol.drag { cursor: grabbing; scroll-snap-type: none; }
+  .wcol:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 10px; }
+  .witem { height: 36px; line-height: 36px; text-align: center; font-size: 18px; scroll-snap-align: center; scroll-snap-stop: always; opacity: 0; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+  .witem.sel { font-weight: 600; }
+  .wheel.unset .witem.sel { color: var(--muted); }
+  .wheel-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .wcol { scroll-behavior: auto; } }
   label, .label { font-size: 14px; font-weight: 600; }
   .hint { color: var(--muted); font-size: 13px; margin: 0; }
   input, select {
@@ -205,7 +219,7 @@
         <label for="f-name" data-i18n="lbl_name">Nama acara</label>
         <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Ulang tahun Ibu" required>
       </div>
-      <div class="field">
+      <div class="field full">
         <label for="f-date" data-i18n="lbl_date">Tanggal</label>
         <input id="f-date" name="date" type="date" min="1900-01-01" max="2200-12-31" required>
       </div>
@@ -284,6 +298,7 @@ var I18N = {
   id: {
     lang_group: 'Bahasa',
     theme_aria: 'Tema gelap',
+    wheel_day: 'Hari', wheel_month: 'Bulan', wheel_year: 'Tahun',
     app_title: 'Berapa Hari Lagi?',
     contact_lead: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
     privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
@@ -359,6 +374,7 @@ var I18N = {
   en: {
     lang_group: 'Language',
     theme_aria: 'Dark theme',
+    wheel_day: 'Day', wheel_month: 'Month', wheel_year: 'Year',
     app_title: 'How Many Days?',
     contact_lead: 'Suggestions and other requests are welcome. Please email',
     privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
@@ -645,6 +661,7 @@ function applyStatic() {
     sp.className = sp.getAttribute('data-l') === lang ? 'on' : '';
   });
   updateFormTexts();
+  refreshWheels();
 }
 function updateFormTexts() {
   $('form-title').textContent = t(state.editingId ? 'form_edit' : 'form_add');
@@ -761,7 +778,7 @@ function buildHandlePanel(ev) {
   var inp = document.createElement('input');
   inp.type = 'date'; inp.id = inputId; inp.min = '1900-01-01'; inp.max = '2200-12-31';
   inp.value = state.handle.value || '';
-  inp.addEventListener('input', function () { state.handle.value = inp.value; });
+  inp.addEventListener('input', function () { if (state.handle) state.handle.value = inp.value; });
   var row = el('div', 'row');
   var ok = el('button', 'btn small primary', t('btn_ok')); ok.type = 'submit';
   var no = el('button', 'btn small', t('btn_cancel')); no.type = 'button';
@@ -769,12 +786,13 @@ function buildHandlePanel(ev) {
   row.appendChild(inp); row.appendChild(ok); row.appendChild(no);
   var hint = el('p', 'hint', t('handle_hint'));
   var err = el('p', 'msg', ''); err.setAttribute('role', 'alert');
-  f.appendChild(lab); f.appendChild(row); f.appendChild(hint); f.appendChild(err);
+  var wh = makeWheel(inp);
+  f.appendChild(lab); f.appendChild(wh); f.appendChild(row); f.appendChild(hint); f.appendChild(err);
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     onHandleSubmit(ev.id, inp.value, err);
   });
-  setTimeout(function () { inp.focus(); }, 0);
+  setTimeout(function () { wh.start(); inp.focus(); }, 0);
   return f;
 }
 
@@ -792,6 +810,190 @@ function buildArchiveItem(ev) {
   top.appendChild(act);
   li.appendChild(top);
   return li;
+}
+
+/* ============ Roda tanggal (gulir ala iOS, tanpa library) ============ */
+var WROW = 36;
+var NATIVE_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function todayParts() { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; }
+
+// Input <input type="date"> tetap jadi sumber nilai (validasi, simpan, tes); roda hanya tampilan.
+function makeWheel(inp) {
+  var root = el('div', 'wheel unset');
+  var model = todayParts(), chosen = false, selfWrite = false;
+  var cols = [
+    { key: 'd', label: 'wheel_day', count: 0, first: 1 },
+    { key: 'm', label: 'wheel_month', count: 12, first: 1 },
+    { key: 'y', label: 'wheel_year', count: MAX_YEAR - MIN_YEAR + 1, first: MIN_YEAR }
+  ];
+
+  function text(c, v) {
+    if (c.key === 'm') return MONTHS[lang][v - 1];
+    return String(v);
+  }
+  function build(c) {
+    var n = c.key === 'd' ? daysInMonth(model.y, model.m) : c.count;
+    c.count = n;
+    c.el.textContent = '';
+    for (var i = 0; i < n; i++) {
+      var it = el('div', 'witem', text(c, c.first + i));
+      it.setAttribute('aria-hidden', 'true');
+      it.dataset.i = String(i);
+      c.el.appendChild(it);
+    }
+    c.lo = c.hi = -1;
+    c.el.setAttribute('aria-valuemin', String(c.first));
+    c.el.setAttribute('aria-valuemax', String(c.first + n - 1));
+  }
+  function idx(c) { return Math.max(0, Math.min(c.count - 1, Math.round(c.el.scrollTop / WROW))); }
+  function paint(c) {
+    var f = c.el.scrollTop / WROW, kids = c.el.children, lo = Math.max(0, Math.floor(f) - 3), hi = Math.min(c.count - 1, Math.ceil(f) + 3);
+    var i;
+    for (i = c.lo; i <= c.hi; i++) { if (i >= 0 && (i < lo || i > hi) && kids[i]) { kids[i].style.opacity = ''; kids[i].style.transform = ''; } }
+    var sel = idx(c);
+    for (i = lo; i <= hi; i++) {
+      var d = Math.abs(i - f), k = kids[i];
+      if (!k) continue;
+      k.style.opacity = String(Math.max(0.12, 1 - 0.30 * d));
+      k.style.transform = 'scale(' + (1 - 0.05 * Math.min(d, 3)).toFixed(3) + ')';
+      k.classList.toggle('sel', i === sel);
+    }
+    c.lo = lo; c.hi = hi;
+  }
+  function place(c, v, smooth) {
+    var i = Math.max(0, Math.min(c.count - 1, v - c.first));
+    c.el.style.scrollBehavior = smooth ? 'smooth' : 'auto';
+    c.el.scrollTop = i * WROW;
+    if (!smooth) paint(c);
+  }
+  function aria(c) {
+    var v = c.first + idx(c);
+    c.el.setAttribute('aria-valuenow', String(v));
+    c.el.setAttribute('aria-valuetext', text(c, v));
+  }
+  function show() {
+    cols.forEach(function (c) { place(c, model[c.key], false); aria(c); });
+    root.classList.toggle('unset', !chosen);
+  }
+  function write() {
+    var iso = toISO(model);
+    selfWrite = true;
+    NATIVE_VALUE.set.call(inp, iso);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+    selfWrite = false;
+  }
+  // Dipanggil setelah gulir berhenti (atau setelah tombol keyboard).
+  function settle(user) {
+    if (!root.isConnected || !root.offsetHeight) return;
+    if (!user && !chosen) return; // gulir dari kode saat roda belum dipilih: abaikan
+    var dayCol = cols[0], oldM = model.m, oldY = model.y, oldD = model.d;
+    model.m = cols[1].first + idx(cols[1]);
+    model.y = cols[2].first + idx(cols[2]);
+    var dim = daysInMonth(model.y, model.m);
+    model.d = Math.min(cols[0].first + idx(dayCol), dim);
+    if (dim !== dayCol.count) { build(dayCol); place(dayCol, model.d, false); }
+    var changed = model.m !== oldM || model.y !== oldY || model.d !== oldD;
+    cols.forEach(aria);
+    if (changed || (user && !chosen)) { chosen = true; root.classList.remove('unset'); write(); }
+  }
+  function moveBy(c, n) {
+    var target = Math.max(0, Math.min(c.count - 1, idx(c) + n));
+    c.el.style.scrollBehavior = 'smooth';
+    c.el.scrollTo({ top: target * WROW, behavior: 'smooth' });
+    c.user = true;
+  }
+
+  cols.forEach(function (c, ci) {
+    c.el = el('div', 'wcol');
+    c.el.tabIndex = 0;
+    c.el.setAttribute('role', 'spinbutton');
+    c.timer = null; c.user = false; c.acc = 0;
+    root.appendChild(c.el);
+    c.el.addEventListener('scroll', function () {
+      paint(c);
+      clearTimeout(c.timer);
+      c.timer = setTimeout(function () { var u = c.user; c.user = false; settle(u); }, 110);
+    }, { passive: true });
+    ['touchstart', 'pointerdown'].forEach(function (ev) { c.el.addEventListener(ev, function () { c.user = true; }, { passive: true }); });
+    c.el.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      c.acc += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      var steps = Math.trunc(c.acc / 50);
+      if (steps) { c.acc -= steps * 50; moveBy(c, steps); }
+    }, { passive: false });
+    c.el.addEventListener('keydown', function (e) {
+      var k = e.key, n = 0;
+      if (k === 'ArrowDown') n = 1; else if (k === 'ArrowUp') n = -1;
+      else if (k === 'PageDown') n = 5; else if (k === 'PageUp') n = -5;
+      else if (k === 'Home') n = -c.count; else if (k === 'End') n = c.count;
+      else return;
+      e.preventDefault();
+      moveBy(c, n);
+    });
+    // Mouse: seret dan klik baris (sentuh memakai gulir bawaan).
+    var drag = null;
+    c.el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { y: e.clientY, top: c.el.scrollTop, moved: false };
+      c.el.classList.add('drag');
+      c.el.setPointerCapture(e.pointerId);
+    });
+    c.el.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dy = e.clientY - drag.y;
+      if (Math.abs(dy) > 3) drag.moved = true;
+      c.el.style.scrollBehavior = 'auto';
+      c.el.scrollTop = drag.top - dy;
+    });
+    function endDrag(e) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      c.el.classList.remove('drag');
+      if (d.moved) { c.user = true; c.el.style.scrollBehavior = 'smooth'; c.el.scrollTo({ top: idx(c) * WROW, behavior: 'smooth' }); }
+      else {
+        var r = c.el.getBoundingClientRect(), off = Math.round((e.clientY - (r.top + r.height / 2)) / WROW);
+        if (off) moveBy(c, off);
+      }
+    }
+    c.el.addEventListener('pointerup', endDrag);
+    c.el.addEventListener('pointercancel', endDrag);
+    build(c);
+  });
+
+  function label() {
+    cols.forEach(function (c) { c.el.setAttribute('aria-label', t(c.label)); });
+  }
+  function sync() {
+    var p = parseISO(inp.value);
+    if (p) { model = p; chosen = true; } else { model = todayParts(); chosen = false; }
+    build(cols[0]); build(cols[1]); build(cols[2]);
+    show();
+  }
+  function relabel() { label(); build(cols[1]); place(cols[1], model.m, false); aria(cols[1]); }
+
+  // Nilai yang diubah lewat kode (mis. saat edit) ikut menggerakkan roda.
+  Object.defineProperty(inp, 'value', {
+    configurable: true,
+    get: function () { return NATIVE_VALUE.get.call(inp); },
+    set: function (v) { NATIVE_VALUE.set.call(inp, v); sync(); }
+  });
+  inp.addEventListener('input', function () { if (!selfWrite) sync(); });
+  if (inp.form) inp.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+  inp.focus = function () { cols[0].el.focus(); };
+  inp.classList.add('wheel-native');
+  inp.tabIndex = -1;
+  inp.setAttribute('aria-hidden', 'true');
+
+  root._wheel = { sync: sync, relabel: relabel };
+  inp._wheelRoot = root;
+  label();
+  // Posisi awal setelah elemen ada di halaman.
+  root.start = function () { sync(); };
+  return root;
+}
+function refreshWheels() {
+  Array.prototype.forEach.call(document.querySelectorAll('.wheel'), function (w) { if (w._wheel) w._wheel.relabel(); });
 }
 
 /* ============ Aksi: form tambah/ubah ============ */
@@ -1034,6 +1236,9 @@ function init() {
   applyTheme();
   state.events = loadEvents();
   applyStatic();
+  var fd = $('f-date');
+  fd.parentNode.appendChild(makeWheel(fd));
+  fd._wheelRoot.start();
   render();
   if (!storageOk) setMsg($('form-msg'), t('m_nostorage'), 'err');
 }

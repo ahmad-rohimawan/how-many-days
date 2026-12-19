@@ -20,7 +20,8 @@ Tanggal jatuh tempo tersebar di mana-mana: pajak kendaraan di satu tempat, perpa
 - **Cadangan.** Ekspor semua acara ke file JSON dan impor kembali. Impor memeriksa isi file dan menolak seluruh file jika ada yang salah.
 - **Selalu terkini.** Sisa hari dihitung ulang saat tab aktif kembali, dan saat tanggal berganti ketika halaman tetap terbuka.
 - **Bahasa Indonesia dan Inggris.** Ganti bahasa tampilan dengan tombol ID/EN di kanan atas. Pilihan diingat di browser ini. Bawaannya bahasa Inggris dengan tema gelap. Saklar tema (matahari/bulan) ada di sebelah tombol bahasa.
-- **Tema gelap**, responsif dari HP sampai desktop, dan kolom isian berlabel.
+- **Pemilih tanggal gulir.** Pilih hari, bulan, dan tahun dengan menggulir, seperti pemilih tanggal di iOS: roda mouse, seret, sentuh, atau tombol panah, Page Up/Down, Home, dan End. Jumlah hari mengikuti bulan dan tahun kabisat, jadi 31 Februari tidak bisa dipilih.
+- **Tema gelap dan terang**, responsif dari HP sampai desktop, dan kolom isian berlabel.
 
 ## Screenshot
 Data contoh, tampilan berbahasa Inggris.
