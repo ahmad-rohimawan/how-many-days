@@ -103,4 +103,4 @@ Saran dan permintaan lain dapat disampaikan melalui email ke [mail@ahmad-rohimaw
 Dibuat bersama Claude (Anthropic).
 
 ## Lisensi
-MIT. Lihat [LICENSE](LICENSE).
+Hak cipta dilindungi. Lihat [LICENSE](LICENSE).
