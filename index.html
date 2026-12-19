@@ -73,7 +73,9 @@
   h2 { font-size: 18px; margin: 0 0 12px; }
   .privacy { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
   .contact { color: var(--muted); font-size: 14px; margin: 28px 0 8px; }
-  .contact a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
+  .contact + .contact { margin-top: 8px; }
+  .contact a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
+  .contact a:hover { filter: brightness(1.15); }
   .contact a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .card, .panel {
@@ -342,6 +344,7 @@
   </section>
 
   <p class="contact"><span data-i18n="contact_lead">Saran dan permintaan lain dapat disampaikan melalui email ke</span> <a href="mailto:mail@ahmad-rohimawan.my.id">mail@ahmad-rohimawan.my.id</a>.</p>
+  <p class="contact"><span data-i18n="support_lead">Silakan dukung proyek saya melalui</span> <a href="https://github.com/sponsors/ahmad-rohimawan" target="_blank" rel="noopener noreferrer">GitHub</a>, <a href="https://sociabuzz.com/ahmad_rohimawan/support" target="_blank" rel="noopener noreferrer">SociaBuzz</a><span data-i18n="support_or">, atau </span><a href="https://trakteer.id/ahmad.rohimawan/gift" target="_blank" rel="noopener noreferrer">Trakteer</a>.</p>
 </div>
 
 <dialog class="confirm" id="confirm-dlg" aria-labelledby="confirm-title" aria-describedby="confirm-text">
@@ -417,6 +420,7 @@ var I18N = {
     lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
     tour_demo_name: 'Contoh: Tagihan listrik', tour_demo_label: 'Contoh tampilan (bukan datamu)',
+    support_lead: 'Silakan dukung proyek saya melalui', support_or: ', atau ',
     confirm_title: 'Apakah kamu yakin?', confirm_import: 'Impor',
     info_aria: 'Panduan penggunaan', tour_step: 'Langkah {n} dari {m}', tour_next: 'Lanjut', tour_back: 'Mundur', tour_skip: 'Lewati', tour_done: 'Selesai',
     btn_keep: 'Simpan', keep_title: 'Simpan perubahan dan hapus riwayat Kembalikan', m_kept: 'Perubahan disimpan. Riwayat Kembalikan dihapus.',
@@ -498,6 +502,7 @@ var I18N = {
     lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
     tour_demo_name: 'Example: Electricity bill', tour_demo_label: 'Preview (not your data)',
+    support_lead: 'Please support my project via', support_or: ', or ',
     confirm_title: 'Are you sure?', confirm_import: 'Import',
     info_aria: 'How to use', tour_step: 'Step {n} of {m}', tour_next: 'Next', tour_back: 'Back', tour_skip: 'Skip', tour_done: 'Done',
     btn_keep: 'Keep', keep_title: 'Keep the changes and clear the Undo history', m_kept: 'Changes kept. Undo history cleared.',
@@ -793,6 +798,11 @@ function onKeep() {
   updateUndoBtn();
   setMsg($('form-msg'), t('m_kept'), 'ok');
 }
+function updateUndoLabels() {
+  var n = state.undo.length;
+  $('undo-btn').textContent = t('btn_undo') + (n > 1 ? ' (' + n + ')' : '');
+  $('keep-btn').textContent = t('btn_keep');
+}
 function updateUndoBtn() {
   var b = $('undo-btn'), n = state.undo.length;
   b.hidden = n === 0;
@@ -991,7 +1001,7 @@ var TOUR = {
     { sel: '#f-submit', t: 'Simpan', b: 'Tekan Simpan Item. Item langsung masuk daftar di bawah, diurutkan dari tanggal yang paling dekat.' },
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
     { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
-    { sel: '#undo-btn', alt: '.list-head', t: 'Salah klik?', b: 'Setelah ada perubahan, tombol Kembalikan muncul di samping jumlah item. Klik untuk mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup). Tombol Simpan di sebelahnya menghapus riwayat itu.' },
+    { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Salah klik?', b: 'Setelah ada perubahan, tombol Kembalikan muncul di samping jumlah item. Klik untuk mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup). Tombol Simpan di sebelahnya menghapus riwayat itu.' },
     { sel: '#backup-title', up: '.card', t: 'Cadangan data', b: 'Data hanya tersimpan di browser ini. Ekspor ke JSON secara berkala, dan impor kembali jika berpindah browser atau perangkat.' },
     { sel: '.ctrl', t: 'Bahasa dan tema', b: 'Ganti EN atau ID di sini, serta mode gelap atau terang. Tombol i ini membuka panduan lagi kapan saja.' }
   ],
@@ -1003,13 +1013,14 @@ var TOUR = {
     { sel: '#f-submit', t: 'Save', b: 'Press Save Item. It appears in the list below, sorted from the nearest date.' },
     { sel: '#list-root', alt: '.list-head', demo: true, t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
     { sel: '.event-actions', alt: '.list-head', demo: true, t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
-    { sel: '#undo-btn', alt: '.list-head', t: 'Clicked by mistake?', b: 'Once you change something, an Undo button appears next to the item count. It reverses the last change, one step at a time (up to 30 steps, while the page stays open). Keep next to it clears that history.' },
+    { sel: '#undo-btn', alt: '.list-head', demo: true, tools: true, t: 'Clicked by mistake?', b: 'Once you change something, an Undo button appears next to the item count. It reverses the last change, one step at a time (up to 30 steps, while the page stays open). Keep next to it clears that history.' },
     { sel: '#backup-title', up: '.card', t: 'Data backup', b: 'Data is stored only in this browser. Export to JSON regularly, and import it back if you switch browser or device.' },
     { sel: '.ctrl', t: 'Language and theme', b: 'Switch EN or ID here, and dark or light mode. The i button opens this guide again any time.' }
   ]
 };
-var tour = { i: 0, open: false, hl: null, formWas: false, demo: null };
+var tour = { i: 0, open: false, hl: null, formWas: false, demo: null, tools: false };
 function tourTarget(st) {
+  if (st.tools && tour.tools) return document.querySelector('.list-tools');
   var e = (st.demo && tour.demo && st.sel === '#list-root') ? tour.demo : document.querySelector(st.sel);
   if (e && st.up) e = e.closest(st.up) || e;
   if (!e || e.hidden || e.offsetParent === null) e = st.alt ? document.querySelector(st.alt) : null;
@@ -1031,6 +1042,18 @@ function tourDemoOn() {
   root.parentNode.insertBefore(wrap, root.nextSibling);
   tour.demo = wrap;
 }
+// Pratinjau tombol Kembalikan/Simpan saat belum ada riwayat (tidak bisa diklik).
+function tourToolsOn() {
+  tour.tools = true;
+  ['undo-btn', 'keep-btn'].forEach(function (id) { var b = $(id); b.hidden = false; b.inert = true; });
+  updateUndoLabels();
+}
+function tourToolsOff() {
+  if (!tour.tools) return;
+  tour.tools = false;
+  ['undo-btn', 'keep-btn'].forEach(function (id) { $(id).inert = false; });
+  updateUndoBtn();
+}
 function tourDemoOff() { if (tour.demo) { tour.demo.remove(); tour.demo = null; } }
 function tourClearHl() { if (tour.hl) { tour.hl.classList.remove('tour-hl'); tour.hl = null; } }
 function tourShow() {
@@ -1047,6 +1070,7 @@ function tourShow() {
   steps.forEach(function (_, k) { dots.appendChild(el('i', k === tour.i ? 'on' : '')); });
   tourClearHl();
   if (st.demo) tourDemoOn(); else tourDemoOff();
+  if (st.tools && !state.undo.length) tourToolsOn(); else tourToolsOff();
   if (['#f-name', '.wheel', '.seg', '.chips', '#f-submit'].indexOf(st.sel) !== -1) setFormOpen(true);
   var tg = tourTarget(st);
   if (tg) {
@@ -1065,6 +1089,7 @@ function tourOpen() {
 function tourClose() {
   tour.open = false;
   tourDemoOff();
+  tourToolsOff();
   if (!tour.formWas && !state.editingId) setFormOpen(false);
   $('tour').hidden = true;
   tourClearHl();
