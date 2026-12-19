@@ -43,10 +43,10 @@
     -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
   header h1 { flex: 1; min-width: 0; }
   header { flex-wrap: wrap; }
-  .clock { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 2px 0 10px; line-height: 1.4; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .clock { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 4px 0 12px; line-height: 1.4; color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .clock span + span::before { content: "\00B7"; margin-right: 8px; }
   .ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
   .lang, .theme { position: relative; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--tg-line); background: var(--tg-bg); cursor: pointer; flex: none; font: inherit; }
@@ -59,7 +59,7 @@
   .theme[aria-checked="true"] { background: #0071e3; border-color: #0071e3; }
   .lang:focus-visible, .theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .lang span, .theme::after { transition: none; } }
-  header svg { flex: none; }
+  header svg { flex: none; margin-left: -5px; }
   h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
   .privacy { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
