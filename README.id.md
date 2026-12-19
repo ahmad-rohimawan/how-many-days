@@ -19,7 +19,7 @@ Tanggal jatuh tempo tersebar di mana-mana: pajak kendaraan di satu tempat, perpa
 - **Sudah ditangani.** Acara berulang pindah ke kemunculan berikutnya. Acara tanpa pengulangan menampilkan isian "Tanggal berikutnya?": diisi berarti pindah ke tanggal itu (tidak boleh sebelum hari ini), dikosongkan berarti masuk Arsip, yang bisa dikembalikan atau dihapus.
 - **Cadangan.** Ekspor semua acara ke file JSON dan impor kembali. Impor memeriksa isi file dan menolak seluruh file jika ada yang salah.
 - **Selalu terkini.** Sisa hari dihitung ulang saat tab aktif kembali, dan saat tanggal berganti ketika halaman tetap terbuka.
-- **Bahasa Indonesia dan Inggris.** Ganti bahasa tampilan dengan tombol ID/EN di kanan atas. Pilihan diingat di browser ini. Bawaannya bahasa Indonesia.
+- **Bahasa Indonesia dan Inggris.** Ganti bahasa tampilan dengan tombol ID/EN di kanan atas. Pilihan diingat di browser ini. Bawaannya bahasa Inggris dengan tema gelap. Saklar tema (matahari/bulan) ada di sebelah tombol bahasa.
 - **Tema gelap**, responsif dari HP sampai desktop, dan kolom isian berlabel.
 
 ## Screenshot

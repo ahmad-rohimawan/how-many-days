@@ -19,7 +19,7 @@ Due dates are scattered: a vehicle tax here, a document renewal there, a birthda
 - **Mark as handled.** Repeating events move to the next occurrence. Non-repeating events ask "Next date?": a date moves the event there (not before today), leaving it empty moves it to the Archive, where it can be restored or deleted.
 - **Backup.** Export all events to a JSON file and import them back. Import validates the file and rejects it entirely if anything is wrong.
 - **Always current.** Days are recalculated when the tab becomes active again, and when the date changes while the page stays open.
-- **English and Indonesian.** Switch the interface with the ID/EN toggle at the top right. The choice is remembered in this browser. The default is Indonesian.
+- **English and Indonesian.** Switch the interface with the ID/EN toggle at the top right. The choice is remembered in this browser. The default is English, with the dark theme. A theme switch (sun/moon) sits next to the language toggle.
 - **Dark theme**, responsive from phone to desktop, and labelled form controls.
 
 ## Screenshots
