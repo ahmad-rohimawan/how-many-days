@@ -50,6 +50,9 @@
   h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
   .privacy { color: var(--muted); font-size: 14px; margin: 4px 0 24px; }
+  .contact { color: var(--muted); font-size: 14px; margin: 28px 0 8px; }
+  .contact a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; border-radius: 4px; }
+  .contact a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .card, .panel {
     background: var(--card);
@@ -240,6 +243,8 @@
     </div>
     <p id="backup-msg" class="msg" role="status" aria-live="polite"></p>
   </section>
+
+  <p class="contact"><span data-i18n="contact_lead">Saran dan permintaan lain dapat disampaikan melalui email ke</span> <a href="mailto:mail@ahmad-rohimawan.my.id">mail@ahmad-rohimawan.my.id</a>.</p>
 </div>
 
 <script>
@@ -268,6 +273,7 @@ var DAYS = {
 var I18N = {
   id: {
     lang_group: 'Bahasa',
+    contact_lead: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
     privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
     form_add: 'Tambah acara', form_edit: 'Ubah acara',
     lbl_name: 'Nama acara', ph_name: 'Contoh: Ulang tahun Ibu',
@@ -340,6 +346,7 @@ var I18N = {
   },
   en: {
     lang_group: 'Language',
+    contact_lead: 'Suggestions and other requests are welcome. Please email',
     privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
     form_add: 'Add event', form_edit: 'Edit event',
     lbl_name: 'Event name', ph_name: "Example: Mom's birthday",
