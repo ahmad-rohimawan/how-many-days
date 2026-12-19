@@ -1419,6 +1419,8 @@ function refreshWheels() {
 function setFormOpen(open, focus) {
   $('form-body').hidden = !open;
   $('form-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  // Roda tanggal tidak bisa diukur/digulir saat tersembunyi: sinkronkan ulang setelah tampil.
+  if (open && $('f-date')._wheelRoot) $('f-date')._wheelRoot.start();
   if (open && focus) $('f-name').focus({ preventScroll: true });
 }
 function formOpen() { return !$('form-body').hidden; }
