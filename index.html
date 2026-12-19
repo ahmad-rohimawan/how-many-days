@@ -43,7 +43,7 @@
     -webkit-font-smoothing: antialiased;
   }
   html { scroll-padding-top: 120px; overflow-x: clip; }
-  .wrap { --px: 20px; --pt: 0px; --hp: 14px; max-width: 720px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
+  .wrap { --px: 20px; --pt: 0px; --hp: 14px; max-width: 1040px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
   header h1 { flex: 1; min-width: 0; }
   header { flex-wrap: wrap; position: sticky; top: 0; z-index: 30; background: var(--bg); transform: translateZ(0); will-change: transform; contain: layout paint; margin: 0 calc(-1 * var(--px)) 0; padding: var(--hp) var(--px) 0; }
@@ -98,6 +98,13 @@
   form.event-form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .field.full { grid-column: 1 / -1; }
+  @media (min-width: 900px) {
+    form.event-form { column-gap: 28px; }
+    .field.full.f-date-box { grid-column: 1; grid-row: 2 / span 2; }
+    .field.full.f-repeat-box { grid-column: 2; grid-row: 2; }
+    .field.full.f-cat-box { grid-column: 2; grid-row: 3; }
+    ul.events { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
 
 
   /* Pilihan pengulangan (segmen) */
@@ -291,14 +298,14 @@
         <label for="f-name" data-i18n="lbl_name">Nama Item</label>
         <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Tagihan listrik" required>
       </div>
-      <div class="field full">
+      <div class="field full f-date-box">
         <div class="field-head">
           <label for="f-date" data-i18n="lbl_date">Tanggal</label>
           <button type="button" class="link-btn" id="f-today" data-i18n="btn_today">Hari ini</button>
         </div>
         <input id="f-date" name="date" type="date" min="1900-01-01" max="2200-12-31" required>
       </div>
-      <div class="field full">
+      <div class="field full f-repeat-box">
         <label for="f-repeat" data-i18n="lbl_repeat">Pengulangan</label>
         <select id="f-repeat" name="repeat">
           <option value="none" data-i18n="rep_none">Tidak ada</option>
@@ -306,7 +313,7 @@
           <option value="yearly" data-i18n="rep_yearly">Tahunan</option>
         </select>
       </div>
-      <div class="field full">
+      <div class="field full f-cat-box">
         <label for="f-cat"><span data-i18n="lbl_cat">Kategori</span> <span class="hint" data-i18n="optional">(opsional)</span></label>
         <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" data-i18n-ph="ph_cat" placeholder="Ketik kategori sendiri">
         <datalist id="cat-list"></datalist>
