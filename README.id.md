@@ -4,6 +4,8 @@
 
 **Halaman satu berkas tanpa server yang menghitung sisa hari menuju tagihan, masa berlaku dokumen, ulang tahun, dan acara Anda, diurutkan dari yang paling dekat.**
 
+**[Buka demo langsung](https://ahmad-rohimawan.github.io/how-many-days/)**
+
 ---
 
 ## Kenapa ada
