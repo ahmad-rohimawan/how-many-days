@@ -43,12 +43,13 @@
     -webkit-font-smoothing: antialiased;
   }
   html { scroll-padding-top: 120px; overflow-x: clip; }
-  .wrap { --px: 20px; --pt: 32px; --hp: 14px; max-width: 720px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
+  .wrap { --px: 20px; --pt: 0px; --hp: 14px; max-width: 720px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
   header h1 { flex: 1; min-width: 0; }
-  header { flex-wrap: wrap; position: sticky; top: 0; z-index: 30; background: var(--bg); transform: translateZ(0); will-change: transform; contain: layout paint; margin: calc(var(--hp) - var(--pt)) calc(-1 * var(--px)) 0; padding: var(--hp) var(--px) 0; border-bottom: 1px solid transparent; transition: border-color .2s; }
-  header.stuck { border-bottom-color: var(--border); }
-  @media (prefers-reduced-motion: reduce) { header { transition: none; } }
+  header { flex-wrap: wrap; position: sticky; top: 0; z-index: 30; background: var(--bg); transform: translateZ(0); will-change: transform; contain: layout paint; margin: 0 calc(-1 * var(--px)) 0; padding: var(--hp) var(--px) 0; }
+  header::after { content: ""; position: absolute; left: var(--px); right: var(--px); bottom: 0; height: 1px; background: var(--border); opacity: 0; transition: opacity .2s; }
+  header.stuck::after { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { header::after { transition: none; } }
   .clock { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 4px 0 12px; line-height: 1.4; color: #fff; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   :root[data-theme="light"] .clock { color: var(--text); }
   .clock span + span::before { content: "\00B7"; margin-right: 8px; }
@@ -218,7 +219,7 @@
   input[type="file"].hidden { display: none; }
 
   @media (max-width: 560px) {
-    .wrap { --px: 14px; --pt: 20px; --hp: 10px; padding: var(--pt) var(--px) 48px; }
+    .wrap { --px: 14px; --pt: 0px; --hp: 10px; padding: var(--pt) var(--px) 48px; }
     h1 { font-size: 20px; }
     header .ctrl { gap: 6px; }
     form.event-form { grid-template-columns: 1fr; }
