@@ -2,38 +2,38 @@
 
 [English](README.md) · **Bahasa Indonesia**
 
-**Halaman satu berkas tanpa server yang menghitung sisa hari menuju tagihan, masa berlaku dokumen, ulang tahun, dan item bertanggal lainnya, diurutkan dari yang paling dekat.**
+**Halaman kecil yang memberi tahu tinggal berapa hari lagi menuju tagihan, perpanjangan dokumen, ulang tahun, dan apa pun yang punya tanggal. Yang paling dekat selalu di atas.**
 
-**[Buka demo langsung](https://ahmad-rohimawan.my.id/how-many-days/)**
+**[Coba langsung](https://ahmad-rohimawan.my.id/how-many-days/)**
 
 ---
 
-## Kenapa ada
-Tanggal jatuh tempo tersebar di mana-mana: pajak kendaraan di satu tempat, perpanjangan dokumen di tempat lain, ulang tahun di tempat lain lagi. Halaman ini mengumpulkannya dalam satu daftar dan menjawab satu pertanyaan: tinggal berapa hari lagi? Tanpa akun, tanpa server, tanpa instalasi.
+## Kenapa dibuat
+Tanggal jatuh tempo saya tersebar: pajak kendaraan di satu tempat, perpanjangan dokumen di tempat lain, ulang tahun cuma di kepala. Saya ingin satu daftar yang menjawab satu pertanyaan: tinggal berapa hari lagi? Jadi halaman ini hanya melakukan itu. Tanpa akun, tanpa server, tanpa instalasi.
 
 ## Fitur
-- **Item.** Tambah, ubah, dan hapus item (tagihan, masa berlaku, ulang tahun, apa pun yang punya tanggal) dengan nama (maksimal 80 karakter), tanggal, kategori, dan pengulangan (tidak ada, bulanan, tahunan). Kategori: pilih salah satu dari 23 chip saran (urut abjad dan tampil sesuai bahasa yang aktif), pakai kategori yang pernah kamu buat, atau pilih **+ Kustom** untuk mengetik sendiri (maksimal 40 karakter).
-- **Hitung mundur.** Daftar diurutkan dari tanggal terdekat dan menampilkan "12 hari lagi", "Besok", atau "Hari ini". Sisa hari adalah selisih hari kalender antara tanggal item dan hari ini, menurut zona waktu perangkat. Item berulang memakai kemunculan berikutnya. Di desktop, hitung mundur ada di sisi kanan tiap baris dan berwarna biru jika tinggal 7 hari atau kurang.
-- **Terlewat.** Item tanpa pengulangan yang tanggalnya sudah lewat tampil di bagian atas sebagai "Terlewat X hari".
-- **Aturan akhir bulan.** Item bulanan tanggal 29-31 jatuh di hari terakhir pada bulan yang lebih pendek. Item tahunan 29 Februari jatuh pada 28 Februari di tahun non kabisat.
-- **Sudah ditangani / Selesai.** Item berulang pindah ke kemunculan berikutnya. Item tanpa pengulangan memakai tombol **Selesai**, yang langsung memindahkannya ke Arsip.
-- **Arsip.** Bagian yang bisa dilipat dan baru muncul setelah ada item yang diarsipkan. Item di dalamnya bisa dikembalikan atau dihapus.
-- **Kembalikan.** Setelah ada perubahan, **Kembalikan** membatalkan langkah terakhir (sampai 30 langkah), dan **Simpan** menghapus riwayat itu. Riwayat hanya ada di memori, jadi hilang saat halaman ditutup, dan dibersihkan ketika daftar menjadi kosong.
-- **Formulir tambah yang bisa dilipat.** Formulir tertutup jika sudah ada item (panah di kanan untuk membuka), dan terbuka jika daftar kosong atau saat mengubah item.
-- **Panduan.** Tombol **i** membuka panduan 11 langkah dalam bahasa yang aktif (Lanjut, Mundur, Lewati, Esc, dan tombol panah). Langkah yang butuh data menampilkan pratinjau berlabel jika daftar masih kosong.
-- **Dialog konfirmasi.** Menghapus item atau mengimpor file meminta konfirmasi lewat dialog di dalam aplikasi, dengan tombol yang aman terpilih lebih dulu.
-- **Cadangan.** Ekspor semua item ke file JSON dan impor kembali. Impor memeriksa isi file dan menolak seluruh file jika ada yang salah.
-- **Selalu terkini.** Sisa hari dihitung ulang saat tab aktif kembali, dan saat tanggal berganti ketika halaman tetap terbuka. Bagian atas halaman menampilkan tanggal hari ini beserta jam yang berjalan, dan tetap terlihat saat menggulir.
-- **Bahasa Indonesia dan Inggris.** Ganti bahasa tampilan dengan tombol EN/ID di kanan atas. Pilihan diingat di browser ini. Bawaannya bahasa Inggris dengan tema gelap. Saklar tema (matahari/bulan) ada di sebelah tombol bahasa.
-- **Pemilih tanggal gulir.** Pilih hari, bulan, dan tahun dengan menggulir, seperti pemilih tanggal di iOS: roda mouse, seret, sentuh, atau tombol panah, Page Up/Down, Home, dan End. Tombol **Hari ini** mengembalikan pilihan ke hari ini. Jumlah hari mengikuti bulan dan tahun kabisat, jadi 31 Februari tidak bisa dipilih.
-- **Tata letak responsif.** Lebar sampai 1280 px dengan satu item per baris di desktop (formulir dua kolom), dan tata letak bertumpuk di HP. Tema gelap dan terang, serta kolom isian berlabel.
+- **Item.** Catat apa saja yang punya tanggal: tagihan, cicilan, masa berlaku dokumen, ulang tahun. Tiap item punya nama (maksimal 80 karakter), tanggal, kategori, dan pengulangan (tidak ada, bulanan, atau tahunan). Untuk kategori, kamu bisa pilih salah satu dari 23 saran (tampil sesuai bahasa yang dipilih), pakai kategori yang pernah kamu buat, atau tekan **+ Kustom** dan ketik sendiri (maksimal 40 karakter).
+- **Hitung mundur.** Daftar diurutkan dari tanggal terdekat dan menampilkan "12 hari lagi", "Besok", atau "Hari ini". Yang dihitung adalah hari kalender menurut zona waktu perangkatmu. Item berulang memakai kemunculan berikutnya. Di desktop, hitung mundur ada di sisi kanan tiap baris dan berwarna biru kalau tinggal 7 hari atau kurang.
+- **Terlewat.** Item sekali yang tanggalnya sudah lewat tampil di paling atas sebagai "Terlewat X hari".
+- **Tanggal akhir bulan.** Item bulanan tanggal 29 sampai 31 jatuh di hari terakhir pada bulan yang lebih pendek. Item tahunan 29 Februari jatuh pada 28 Februari di tahun non kabisat.
+- **Sudah ditangani dan Selesai.** Untuk item berulang, **Sudah ditangani** memindahkannya ke kemunculan berikutnya. Item sekali punya tombol **Selesai** yang langsung memindahkannya ke Arsip.
+- **Arsip.** Muncul setelah ada item yang diarsipkan. Dari sana item bisa dikembalikan atau dihapus.
+- **Kembalikan.** Salah klik? **Kembalikan** membatalkan perubahan terakhir, sampai 30 langkah. **Simpan** menghapus riwayat itu. Riwayatnya hanya ada di memori, jadi hilang saat halaman ditutup, dan otomatis dibersihkan kalau daftar kosong.
+- **Formulir tambah yang tidak memenuhi layar.** Formulir tertutup kalau sudah ada item, dan terbuka kalau daftar masih kosong atau saat kamu mengubah item.
+- **Panduan.** Tombol **i** mengajak kamu keliling halaman dalam 11 langkah, sesuai bahasa yang dipilih. Kalau belum ada data, ada pratinjau yang diberi label jelas.
+- **Konfirmasi.** Menghapus item atau mengimpor file selalu bertanya dulu lewat dialog di dalam halaman, dengan tombol yang aman terpilih lebih dulu.
+- **Cadangan.** Ekspor semuanya ke file JSON dan impor lagi nanti. Impor memeriksa seluruh isi file dan menolaknya kalau ada yang salah.
+- **Selalu terkini.** Sisa hari dihitung ulang saat kamu kembali ke tab dan saat tanggal berganti. Bagian atas halaman menampilkan tanggal hari ini beserta jam yang berjalan, dan tetap terlihat saat menggulir.
+- **Bahasa Indonesia dan Inggris.** Ganti lewat tombol EN/ID di kanan atas, dan pilihanmu diingat. Awalnya bahasa Inggris dengan tema gelap, dan saklar matahari/bulan mengganti tema.
+- **Pemilih tanggal gulir.** Pilih hari, bulan, dan tahun seperti di iPhone: roda mouse, seret, sentuh, atau keyboard (panah, Page Up/Down, Home, End). Tombol **Hari ini** mengembalikan pilihan ke hari ini. Jumlah hari mengikuti bulan dan tahun kabisat, jadi 31 Februari memang tidak bisa dipilih.
+- **Nyaman di layar apa pun.** Lebar sampai 1280 px dengan satu item per baris di desktop, dan tampilan bertumpuk di HP.
 
 ## Screenshot
 Data contoh, tampilan berbahasa Inggris.
 
 **Desktop**
 
-<img src="docs/screenshot-desktop.png" alt="Tampilan desktop: formulir tambah item dan daftar item terurut" width="720">
+<img src="docs/screenshot-desktop.png" alt="Tampilan desktop dengan formulir tambah item terbuka dan daftar item terurut" width="720">
 
 **HP**
 
@@ -41,10 +41,10 @@ Data contoh, tampilan berbahasa Inggris.
 
 ## Cara pakai
 1. Unduh `index.html`.
-2. Buka di browser biasa (Chrome, Edge, Safari, Firefox).
-3. Isi formulir lalu klik **Simpan Item**.
+2. Buka di browser modern apa pun (Chrome, Edge, Safari, Firefox).
+3. Isi formulir lalu tekan **Simpan Item**.
 
-Tanpa instalasi, tanpa proses build, tanpa server, tanpa akun.
+Selesai. Tanpa instalasi, tanpa proses build, tanpa server, tanpa akun.
 
 ### Pasang di GitHub Pages
 1. Buka **Settings > Pages**.
@@ -53,14 +53,14 @@ Tanpa instalasi, tanpa proses build, tanpa server, tanpa akun.
 
 ## Cara kerja
 ```
-Browser Anda ──► localStorage (hanya di browser ini)
+Browser kamu ──► localStorage (hanya di browser ini)
       │
       └─► aturan tanggal → daftar terurut → cadangan JSON
 ```
-Semuanya berjalan di browser. Halaman ini tidak punya server, tidak memakai analitik, dan tidak memuat sumber daya dari luar.
+Semuanya berjalan di browser. Tidak ada server, tidak ada analitik, dan halaman ini tidak memuat apa pun dari situs lain.
 
-- **Penyimpanan.** Data disimpan di `localStorage` dengan kunci `howManyDays.v1`. Jika data situs dihapus, atau Anda berganti browser atau perangkat, data ikut hilang. Gunakan **Ekspor** untuk cadangan.
-- **Tanggal.** Hari dihitung berdasarkan hari kalender (nomor hari UTC yang dibentuk dari tanggal lokal), sehingga pergantian jam musim panas tidak menggeser hasil.
+- **Penyimpanan.** Datamu ada di `localStorage` dengan kunci `howManyDays.v1`. Kalau data situs dihapus, atau kamu pindah browser atau perangkat, datanya hilang. Jadi sesekali ekspor cadangan.
+- **Tanggal.** Hari dihitung sebagai hari kalender (nomor hari UTC dari tanggal lokal), jadi pergantian jam musim panas tidak menggeser hasil.
 - **JavaScript biasa.** Tanpa framework dan tanpa dependensi.
 
 ### Format file cadangan
@@ -85,28 +85,28 @@ Semuanya berjalan di browser. Halaman ini tidak punya server, tidak memakai anal
 
 | Isian | Aturan |
 |---|---|
-| `id` | unik, 1-64 karakter berupa huruf, angka, `_`, atau `-` |
+| `id` | unik, 1-64 karakter: huruf, angka, `_`, atau `-` |
 | `name` | teks, 1-80 karakter setelah spasi pinggir dibuang |
 | `date` | `YYYY-MM-DD`, tanggal kalender yang nyata, tahun 1900-2200 |
 | `category` | teks opsional, maksimal 40 karakter |
 | `repeat` | `none`, `monthly`, atau `yearly` |
 | `handled` | opsional `YYYY-MM-DD`, kemunculan terakhir yang sudah ditangani pada item berulang |
-| `archived` | boolean opsional, hanya bermakna untuk `none` |
+| `archived` | boolean opsional, hanya bermakna jika `repeat` adalah `none` |
 
-Impor mengganti seluruh data yang ada dan meminta konfirmasi jika sudah ada data. File di atas 1 MB atau berisi lebih dari 2.000 item ditolak.
+Impor mengganti seluruh data yang ada, dan meminta konfirmasi kalau sudah ada data. File di atas 1 MB atau berisi lebih dari 2.000 item ditolak.
 
-## Keterbatasan
-- **Tidak ada pengingat.** Halaman ini tidak mengirim notifikasi dan tidak menambahkan item ke kalender. Hitungannya hanya terlihat saat halaman dibuka.
-- **Tidak bisa dikembalikan setelah ditutup.** Riwayat Kembalikan hanya ada di memori. Setelah halaman ditutup atau dimuat ulang, riwayat itu tidak bisa dipulihkan.
-- **Hanya satu browser.** Tidak ada sinkronisasi antar perangkat. Pindahkan data lewat ekspor dan impor.
-- **Tidak terenkripsi.** Data di `localStorage` dan file ekspor berupa teks biasa, dan siapa pun yang memegang profil browser Anda bisa membacanya. Jangan mengisi nomor kartu, kata sandi, atau data sensitif lain.
-- **Keamanan tidak dijamin.** Semua isian dan isi file impor ditampilkan dengan `textContent` (kode tidak memakai `innerHTML`), dan Content Security Policy dipasang lewat meta tag. GitHub Pages tidak bisa mengirim header kustom, sehingga direktif yang hanya berlaku lewat header, seperti `frame-ancestors`, tidak berfungsi.
+## Perlu diketahui
+- **Tidak ada pengingat.** Halaman ini tidak mengirim notifikasi dan tidak menambahkan apa pun ke kalendermu. Hitungannya terlihat saat kamu membukanya.
+- **Kembalikan tidak bertahan setelah halaman ditutup.** Riwayatnya hanya ada di memori.
+- **Satu browser saja.** Tidak ada sinkronisasi antar perangkat. Untuk memindahkan data, pakai ekspor dan impor.
+- **Tidak terenkripsi.** Isi `localStorage` dan file ekspor berupa teks biasa, dan siapa pun yang bisa membuka profil browsermu bisa membacanya. Jangan simpan nomor kartu, kata sandi, atau data sensitif lain di sini.
+- **Keamanan tidak dijamin.** Semua yang kamu ketik atau impor ditampilkan dengan `textContent` (kode tidak pernah memakai `innerHTML`), dan Content Security Policy dipasang lewat meta tag. GitHub Pages tidak bisa mengirim header kustom, jadi aturan yang hanya berlaku lewat header, seperti `frame-ancestors`, tidak berfungsi.
 
-## Saran dan permintaan
-Saran dan permintaan lain dapat disampaikan melalui email ke [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).
+## Masukan
+Saran dan permintaan fitur sangat diterima. Kirim ke [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).
 
 ## Dukungan
-Jika halaman ini bermanfaat, Anda bisa mendukung proyek ini lewat [GitHub Sponsors](https://github.com/sponsors/ahmad-rohimawan), [SociaBuzz](https://sociabuzz.com/ahmad_rohimawan/support), atau [Trakteer](https://trakteer.id/ahmad.rohimawan/gift).
+Kalau halaman ini pernah menyelamatkanmu dari tanggal jatuh tempo yang terlewat, kamu bisa mendukung proyek ini lewat [GitHub Sponsors](https://github.com/sponsors/ahmad-rohimawan), [SociaBuzz](https://sociabuzz.com/ahmad_rohimawan/support), atau [Trakteer](https://trakteer.id/ahmad.rohimawan/gift).
 
 ## Kredit
 Dibuat bersama Claude (Anthropic).
