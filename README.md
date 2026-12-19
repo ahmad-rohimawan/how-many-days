@@ -16,7 +16,7 @@ Due dates are scattered: a vehicle tax here, a document renewal there, a birthda
 - **Countdown.** The list is sorted from the nearest date and shows "12 days left", "Tomorrow" or "Today". Days left is the calendar-day difference between the event date and today, in the device time zone. Repeating events use their next occurrence.
 - **Overdue.** Non-repeating events whose date has passed appear at the top as "Overdue by X days".
 - **Month-end rules.** A monthly event on the 29th-31st falls on the last day of shorter months. A yearly 29 February falls on 28 February in non-leap years.
-- **Mark as handled.** Repeating events move to the next occurrence. Non-repeating events ask "Next date?": a date moves the event there (not before today), leaving it empty moves it to the Archive, where it can be restored or deleted.
+- **Mark as handled / Done.** Repeating items move to the next occurrence. Non-repeating items get a **Done** button instead, which moves them straight to the Archive, where they can be restored or deleted.
 - **Backup.** Export all events to a JSON file and import them back. Import validates the file and rejects it entirely if anything is wrong.
 - **Always current.** Days are recalculated when the tab becomes active again, and when the date changes while the page stays open.
 - **English and Indonesian.** Switch the interface with the ID/EN toggle at the top right. The choice is remembered in this browser. The default is English, with the dark theme. A theme switch (sun/moon) sits next to the language toggle.

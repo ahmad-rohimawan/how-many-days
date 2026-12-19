@@ -16,7 +16,7 @@ Tanggal jatuh tempo tersebar di mana-mana: pajak kendaraan di satu tempat, perpa
 - **Hitung mundur.** Daftar diurutkan dari tanggal terdekat dan menampilkan "12 hari lagi", "Besok", atau "Hari ini". Sisa hari adalah selisih hari kalender antara tanggal acara dan hari ini, menurut zona waktu perangkat. Acara berulang memakai kemunculan berikutnya.
 - **Terlewat.** Acara tanpa pengulangan yang tanggalnya sudah lewat tampil di bagian atas sebagai "Terlewat X hari".
 - **Aturan akhir bulan.** Acara bulanan tanggal 29-31 jatuh di hari terakhir pada bulan yang lebih pendek. Acara tahunan 29 Februari jatuh pada 28 Februari di tahun non kabisat.
-- **Sudah ditangani.** Acara berulang pindah ke kemunculan berikutnya. Acara tanpa pengulangan menampilkan isian "Tanggal berikutnya?": diisi berarti pindah ke tanggal itu (tidak boleh sebelum hari ini), dikosongkan berarti masuk Arsip, yang bisa dikembalikan atau dihapus.
+- **Sudah ditangani / Selesai.** Item berulang pindah ke kemunculan berikutnya. Item tanpa pengulangan memakai tombol **Selesai**, yang langsung memindahkannya ke Arsip, tempat item bisa dikembalikan atau dihapus.
 - **Cadangan.** Ekspor semua acara ke file JSON dan impor kembali. Impor memeriksa isi file dan menolak seluruh file jika ada yang salah.
 - **Selalu terkini.** Sisa hari dihitung ulang saat tab aktif kembali, dan saat tanggal berganti ketika halaman tetap terbuka.
 - **Bahasa Indonesia dan Inggris.** Ganti bahasa tampilan dengan tombol ID/EN di kanan atas. Pilihan diingat di browser ini. Bawaannya bahasa Inggris dengan tema gelap. Saklar tema (matahari/bulan) ada di sebelah tombol bahasa.
