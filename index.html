@@ -181,22 +181,20 @@
   .event-main { min-width: 0; flex: 1; }
   .event-title { font-size: 18px; font-weight: 600; margin: 0 0 4px; overflow-wrap: anywhere; }
   .event-meta { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-  .cat-tag {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 1px 10px;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    font-size: 13px;
-    color: var(--text);
-    overflow-wrap: anywhere;
-  }
-  .countdown { text-align: right; flex: none; max-width: 40%; }
+  .cat-eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); overflow-wrap: anywhere; }
+  .countdown { text-align: center; flex: none; max-width: 40%; min-width: 84px; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .event-card.soon .countdown { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .event-card.soon .countdown .num, .event-card.today .countdown .word { color: var(--accent); }
+  .event-card.overdue .countdown { background: color-mix(in srgb, var(--warn) 16%, transparent); }
   .countdown .num { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .countdown .unit { font-size: 14px; color: var(--muted); }
   .countdown .word { display: block; font-size: 22px; font-weight: 700; line-height: 1.2; }
   .event-card.overdue .countdown .num, .event-card.overdue .countdown .unit.warn { color: var(--warn); }
-  .event-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .event-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .event-actions .btn:not(.primary) { background: transparent; border-color: transparent; color: var(--muted); }
+  .event-actions .btn:not(.primary):hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+  .event-actions .btn.danger { color: var(--danger); margin-left: auto; }
+  .event-actions .btn.danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
 
   .handle-form {
     margin-top: 14px; padding-top: 14px;
@@ -800,14 +798,14 @@ function button(label, cls, onClick) {
 
 function buildCard(it) {
   var ev = it.ev, info = it.info;
-  var li = el('li', 'card event-card' + (info.diff < 0 ? ' overdue' : info.diff === 0 ? ' today' : ''));
+  var li = el('li', 'card event-card' + (info.diff < 0 ? ' overdue' : info.diff === 0 ? ' today' : info.diff <= 7 ? ' soon' : ''));
   li.dataset.id = ev.id;
 
   var top = el('div', 'event-top');
   var main = el('div', 'event-main');
+  if (ev.category) main.appendChild(el('p', 'cat-eyebrow', catLabel(ev.category)));
   main.appendChild(el('h3', 'event-title', ev.name));
   main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (repeatLabel(ev.repeat) ? ' \u00B7 ' + repeatLabel(ev.repeat) : '')));
-  if (ev.category) main.appendChild(el('span', 'cat-tag', catLabel(ev.category)));
   top.appendChild(main);
 
   var cd = el('p', 'countdown');
