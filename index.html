@@ -781,12 +781,12 @@ function findEvent(id) {
 }
 
 // Baca ulang dari storage, ubah, simpan. Perubahan hanya berlaku jika penyimpanan berhasil.
-function mutate(fn) {
+function mutate(fn, skipUndo) {
   var list = loadEvents();
   var next = fn(list);
   var snap = JSON.stringify(list);
   if (!saveEvents(next)) return false;
-  pushUndo(snap);
+  if (!skipUndo) pushUndo(snap);
   state.events = next;
   return true;
 }
@@ -1521,7 +1521,7 @@ function onSubmit(e) {
     if (list.length >= MAX_EVENTS) { problem = 'full'; return list; }
     savedEv = { id: newId(), name: name, date: date, category: cat, repeat: repeat, handled: null, archived: false };
     return list.concat([savedEv]);
-  });
+  }, !editingId); // menambah item baru tidak masuk riwayat Kembalikan
   if (problem === 'full') return fail(msg, t('m_full', { max: MAX_EVENTS }));
   if (problem === 'gone') { resetForm(); render(); return fail(msg, t('m_gone')); }
   if (!ok) return fail(msg, t('m_savefail'));
