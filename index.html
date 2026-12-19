@@ -185,7 +185,7 @@
 <div class="wrap">
   <header>
     <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
-    <h1>How Many Days?</h1>
+    <h1 data-i18n="app_title">How Many Days?</h1>
     <div class="ctrl">
       <button type="button" class="lang" id="lang-btn" data-i18n-aria="lang_group" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
       <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
@@ -279,6 +279,7 @@ var I18N = {
   id: {
     lang_group: 'Bahasa',
     theme_aria: 'Tema gelap',
+    app_title: 'Berapa Hari Lagi?',
     privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
     form_add: 'Tambah acara', form_edit: 'Ubah acara',
     lbl_name: 'Nama acara', ph_name: 'Contoh: Ulang tahun Ibu',
@@ -322,8 +323,8 @@ var I18N = {
     c_delete: 'Hapus acara "{name}"? Tindakan ini tidak bisa dibatalkan.',
     m_export: '{n} acara diekspor ke {file}.',
     i_notjson: 'File bukan JSON yang valid.',
-    i_shape: 'Format salah: isi file harus berupa objek cadangan How Many Days.',
-    i_app: 'Format salah: file ini bukan cadangan How Many Days.',
+    i_shape: 'Format salah: isi file harus berupa objek cadangan Berapa Hari Lagi.',
+    i_app: 'Format salah: file ini bukan cadangan Berapa Hari Lagi.',
     i_version: 'Versi cadangan tidak didukung (diharapkan versi 1).',
     i_events: 'Format salah: daftar "events" tidak ditemukan.',
     i_many: 'Terlalu banyak acara (maksimal {max}).',
@@ -352,6 +353,7 @@ var I18N = {
   en: {
     lang_group: 'Language',
     theme_aria: 'Dark theme',
+    app_title: 'How Many Days?',
     privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
     form_add: 'Add event', form_edit: 'Edit event',
     lbl_name: 'Event name', ph_name: "Example: Mom's birthday",
@@ -628,6 +630,7 @@ function mutate(fn) {
 /* ============ Teks statis sesuai bahasa ============ */
 function applyStatic() {
   document.documentElement.lang = lang;
+  document.title = t('app_title');
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
