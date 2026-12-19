@@ -4,7 +4,7 @@
 
 **A single-file, zero-backend page that counts the days to your bills, validity dates, birthdays and events, sorted by what's closest.**
 
-**[Open the live demo](https://ahmad-rohimawan.github.io/how-many-days/)**
+**[Open the live demo](https://ahmad-rohimawan.my.id/how-many-days/)**
 
 ---
 
