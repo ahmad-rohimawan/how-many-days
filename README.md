@@ -4,10 +4,6 @@
 
 **A single-file, zero-backend page that counts the days to your bills, validity dates, birthdays and events, sorted by what's closest.**
 
-![Dark theme, desktop](docs/screenshot-dark.png)
-
-> Screenshots use sample data. The interface of the app is in Indonesian.
-
 ---
 
 ## Why this exists
@@ -15,22 +11,30 @@ Due dates are scattered: a vehicle tax here, a document renewal there, a birthda
 
 ## Features
 - **Events.** Add, edit and delete events with a name (max 80 characters), a date, a category (free text, with suggestions from categories you already used, max 40 characters) and a repeat rule (none, monthly, yearly).
-- **Countdown.** The list is sorted from the nearest date and shows "12 hari lagi" (12 days left), "Besok" (tomorrow) or "Hari ini" (today). Days left is the calendar-day difference between the event date and today, in the device time zone. Repeating events use their next occurrence.
-- **Overdue.** Non-repeating events whose date has passed appear at the top as "Terlewat X hari" (overdue by X days).
+- **Countdown.** The list is sorted from the nearest date and shows "12 days left", "Tomorrow" or "Today". Days left is the calendar-day difference between the event date and today, in the device time zone. Repeating events use their next occurrence.
+- **Overdue.** Non-repeating events whose date has passed appear at the top as "Overdue by X days".
 - **Month-end rules.** A monthly event on the 29th-31st falls on the last day of shorter months. A yearly 29 February falls on 28 February in non-leap years.
-- **Mark as handled.** Repeating events move to the next occurrence. Non-repeating events ask "Tanggal berikutnya?" (next date): a date moves the event there (not before today), leaving it empty moves it to the Archive, where it can be restored or deleted.
+- **Mark as handled.** Repeating events move to the next occurrence. Non-repeating events ask "Next date?": a date moves the event there (not before today), leaving it empty moves it to the Archive, where it can be restored or deleted.
 - **Backup.** Export all events to a JSON file and import them back. Import validates the file and rejects it entirely if anything is wrong.
 - **Always current.** Days are recalculated when the tab becomes active again, and when the date changes while the page stays open.
+- **English and Indonesian.** Switch the interface with the ID/EN toggle at the top right. The choice is remembered in this browser. The default is Indonesian.
 - **Dark theme**, responsive from phone to desktop, and labelled form controls.
 
-| Desktop | Mobile |
-|---|---|
-| ![Desktop](docs/screenshot-dark.png) | ![Mobile](docs/screenshot-mobile.png) |
+## Screenshots
+Sample data, English interface.
+
+**Desktop**
+
+<img src="docs/screenshot-desktop.png" alt="Desktop view: add-event form and the sorted event list" width="640">
+
+**Mobile**
+
+<img src="docs/screenshot-mobile.png" alt="Mobile view: add-event form and event list" width="260">
 
 ## Quick start
 1. Download `index.html`.
 2. Open it in a normal browser (Chrome, Edge, Safari, Firefox).
-3. Fill in the form and press **Simpan acara** (save event).
+3. Fill in the form and press **Save event**.
 
 No install, no build step, no server, no account.
 

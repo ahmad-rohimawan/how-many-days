@@ -36,6 +36,16 @@
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header h1 { flex: 1; min-width: 0; }
+  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex: none; }
+  .lang button {
+    min-height: 36px; min-width: 44px; padding: 4px 12px;
+    background: transparent; color: var(--muted); border: 0;
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .lang button + button { border-left: 1px solid var(--border); }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   header svg { flex: none; }
   h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
@@ -167,46 +177,50 @@
   <header>
     <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="18" rx="4" fill="none" stroke="#2997ff" stroke-width="2.4"/><path d="M6 14h20M11 5v6M21 5v6" stroke="#2997ff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
     <h1>How Many Days?</h1>
+    <div class="lang" role="group" id="lang-group" data-i18n-aria="lang_group" aria-label="Bahasa">
+      <button type="button" data-lang="id" aria-pressed="true">ID</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
   </header>
-  <p class="privacy">Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.</p>
+  <p class="privacy" data-i18n="privacy">Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.</p>
 
-  <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript.</p></noscript>
+  <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript. / This app requires JavaScript.</p></noscript>
 
   <section class="panel" aria-labelledby="form-title">
     <h2 id="form-title">Tambah acara</h2>
     <form id="event-form" class="event-form" novalidate>
       <div class="field full">
-        <label for="f-name">Nama acara</label>
-        <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="Contoh: Ulang tahun Ibu" required>
+        <label for="f-name" data-i18n="lbl_name">Nama acara</label>
+        <input id="f-name" name="name" type="text" maxlength="80" autocomplete="off" data-i18n-ph="ph_name" placeholder="Contoh: Ulang tahun Ibu" required>
       </div>
       <div class="field">
-        <label for="f-date">Tanggal</label>
+        <label for="f-date" data-i18n="lbl_date">Tanggal</label>
         <input id="f-date" name="date" type="date" min="1900-01-01" max="2200-12-31" required>
       </div>
       <div class="field">
-        <label for="f-repeat">Pengulangan</label>
+        <label for="f-repeat" data-i18n="lbl_repeat">Pengulangan</label>
         <select id="f-repeat" name="repeat">
-          <option value="none">Tidak ada</option>
-          <option value="monthly">Bulanan</option>
-          <option value="yearly">Tahunan</option>
+          <option value="none" data-i18n="rep_none">Tidak ada</option>
+          <option value="monthly" data-i18n="rep_monthly">Bulanan</option>
+          <option value="yearly" data-i18n="rep_yearly">Tahunan</option>
         </select>
       </div>
       <div class="field full">
-        <label for="f-cat">Kategori <span class="hint">(opsional)</span></label>
-        <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" placeholder="Contoh: Keluarga">
+        <label for="f-cat"><span data-i18n="lbl_cat">Kategori</span> <span class="hint" data-i18n="optional">(opsional)</span></label>
+        <input id="f-cat" name="category" type="text" maxlength="40" list="cat-list" autocomplete="off" data-i18n-ph="ph_cat" placeholder="Contoh: Keluarga">
         <datalist id="cat-list"></datalist>
       </div>
-      <p class="sensitive">Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.</p>
+      <p class="sensitive" data-i18n="sensitive">Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.</p>
       <div class="actions">
         <button type="submit" class="btn primary" id="f-submit">Simpan acara</button>
-        <button type="button" class="btn" id="f-cancel" hidden>Batal</button>
+        <button type="button" class="btn" id="f-cancel" data-i18n="btn_cancel" hidden>Batal</button>
       </div>
     </form>
     <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
   </section>
 
   <div class="list-head">
-    <h2>Acara</h2>
+    <h2 data-i18n="h_events">Acara</h2>
     <span class="count-total" id="count-total"></span>
   </div>
   <div id="list-root"></div>
@@ -217,12 +231,12 @@
   </details>
 
   <section class="panel" aria-labelledby="backup-title" style="margin-top:28px">
-    <h2 id="backup-title">Cadangan data</h2>
-    <p class="hint" style="margin-bottom:12px">Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
+    <h2 id="backup-title" data-i18n="backup_title">Cadangan data</h2>
+    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
     <div class="backup-actions">
-      <button type="button" class="btn" id="btn-export">Ekspor ke JSON</button>
-      <button type="button" class="btn" id="btn-import">Impor dari JSON</button>
-      <input type="file" id="file-import" class="hidden" accept=".json,application/json" aria-label="Pilih file cadangan JSON">
+      <button type="button" class="btn" id="btn-export" data-i18n="btn_export">Ekspor ke JSON</button>
+      <button type="button" class="btn" id="btn-import" data-i18n="btn_import">Impor dari JSON</button>
+      <input type="file" id="file-import" class="hidden" accept=".json,application/json" data-i18n-aria="file_aria" aria-label="Pilih file cadangan JSON">
     </div>
     <p id="backup-msg" class="msg" role="status" aria-live="polite"></p>
   </section>
@@ -233,6 +247,7 @@
 
 /* ============ Konstanta ============ */
 var STORAGE_KEY = 'howManyDays.v1';
+var LANG_KEY = 'howManyDays.lang';
 var NAME_MAX = 80;
 var CAT_MAX = 40;
 var MAX_EVENTS = 2000;
@@ -240,9 +255,175 @@ var MAX_IMPORT_BYTES = 1048576; // 1 MB
 var MIN_YEAR = 1900;
 var MAX_YEAR = 2200;
 var REPEATS = ['none', 'monthly', 'yearly'];
-var MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-var DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-var REPEAT_LABEL = { none: '', monthly: 'Setiap bulan', yearly: 'Setiap tahun' };
+
+/* ============ Bahasa (id/en) ============ */
+var MONTHS = {
+  id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+};
+var DAYS = {
+  id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+};
+var I18N = {
+  id: {
+    lang_group: 'Bahasa',
+    privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
+    form_add: 'Tambah acara', form_edit: 'Ubah acara',
+    lbl_name: 'Nama acara', ph_name: 'Contoh: Ulang tahun Ibu',
+    lbl_date: 'Tanggal', lbl_repeat: 'Pengulangan',
+    rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
+    lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Contoh: Keluarga',
+    sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
+    btn_save: 'Simpan acara', btn_save_edit: 'Simpan perubahan', btn_cancel: 'Batal',
+    h_events: 'Acara', count: '{n} acara', count1: '{n} acara',
+    empty_title: 'Tambah acara pertamamu',
+    empty_hint: 'Isi formulir di atas untuk mulai menghitung hari.',
+    empty_archived: 'Semua acara sudah diarsipkan. Tambah acara baru di formulir atas.',
+    archive: 'Arsip ({n})', archive_last: 'Tanggal terakhir: {d}',
+    btn_handled: 'Sudah ditangani', btn_edit: 'Ubah', btn_delete: 'Hapus', btn_restore: 'Kembalikan',
+    handle_label: 'Tanggal berikutnya?', btn_ok: 'Simpan',
+    handle_hint: 'Isi untuk memindahkan acara ke tanggal itu. Kosongkan untuk mengarsipkan acara ini.',
+    every_monthly: 'Setiap bulan', every_yearly: 'Setiap tahun',
+    rel_today: 'Hari ini', rel_tomorrow: 'Besok', rel_left: '{n} hari lagi', rel_over: 'Terlewat {n} hari', rel_over1: 'Terlewat {n} hari',
+    cd_left_unit: ' hari lagi', cd_over_pre: 'Terlewat ', cd_over_suf: ' hari', cd_over_suf1: ' hari',
+    backup_title: 'Cadangan data',
+    backup_hint: 'Ekspor menyimpan semua acara ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.',
+    btn_export: 'Ekspor ke JSON', btn_import: 'Impor dari JSON', file_aria: 'Pilih file cadangan JSON',
+    m_name_req: 'Nama acara wajib diisi.',
+    m_name_long: 'Nama acara maksimal {max} karakter.',
+    m_date_req: 'Tanggal wajib diisi dengan tanggal yang valid (tahun {min}-{max}).',
+    m_cat_long: 'Kategori maksimal {max} karakter.',
+    m_repeat_bad: 'Pengulangan tidak valid.',
+    m_ctrl: 'Teks mengandung karakter yang tidak diizinkan.',
+    m_full: 'Jumlah acara sudah mencapai batas {max}.',
+    m_gone: 'Acara yang diubah sudah tidak ada.',
+    m_savefail: 'Gagal menyimpan: penyimpanan browser penuh atau diblokir.',
+    m_nostorage: 'Penyimpanan browser tidak tersedia, data tidak akan tersimpan.',
+    m_due: 'Jatuh pada {d} ({rel})',
+    m_handled_next: '"{name}" ditangani. Berikutnya: {d} ({rel})',
+    m_hdate_bad: 'Tanggal tidak valid.',
+    m_hdate_past: 'Tanggal berikutnya tidak boleh sebelum hari ini.',
+    m_archived: '"{name}" ditangani dan dipindahkan ke arsip.',
+    m_moved: '"{name}" dipindah ke {d} ({rel})',
+    m_restored: 'Acara dikembalikan dari arsip.',
+    m_deleted: 'Acara dihapus.',
+    c_delete: 'Hapus acara "{name}"? Tindakan ini tidak bisa dibatalkan.',
+    m_export: '{n} acara diekspor ke {file}.',
+    i_notjson: 'File bukan JSON yang valid.',
+    i_shape: 'Format salah: isi file harus berupa objek cadangan How Many Days.',
+    i_app: 'Format salah: file ini bukan cadangan How Many Days.',
+    i_version: 'Versi cadangan tidak didukung (diharapkan versi 1).',
+    i_events: 'Format salah: daftar "events" tidak ditemukan.',
+    i_many: 'Terlalu banyak acara (maksimal {max}).',
+    i_item: 'Acara ke-{n} ditolak: {why}.',
+    i_dup: 'id ganda',
+    i_big: 'File terlalu besar (maksimal 1 MB).',
+    i_read: 'File tidak bisa dibaca.',
+    i_prefix: 'Impor dibatalkan. ',
+    i_cancelled: 'Impor dibatalkan.',
+    i_confirm: 'Impor akan mengganti {cur} acara yang ada dengan {n} acara dari file. Lanjutkan?',
+    i_ok: '{n} acara berhasil diimpor.',
+    e_notobj: 'bukan objek',
+    e_id: 'id tidak valid',
+    e_nametype: 'nama harus teks',
+    e_nameempty: 'nama kosong',
+    e_namelong: 'nama lebih dari {max} karakter',
+    e_namectrl: 'nama berisi karakter kontrol',
+    e_date: 'tanggal tidak valid (format YYYY-MM-DD, tahun {min}-{max})',
+    e_cattype: 'kategori harus teks',
+    e_catlong: 'kategori lebih dari {max} karakter',
+    e_catctrl: 'kategori berisi karakter kontrol',
+    e_repeat: 'pengulangan harus none, monthly, atau yearly',
+    e_handled: 'tanggal "handled" tidak valid',
+    e_archived: '"archived" harus true atau false'
+  },
+  en: {
+    lang_group: 'Language',
+    privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
+    form_add: 'Add event', form_edit: 'Edit event',
+    lbl_name: 'Event name', ph_name: "Example: Mom's birthday",
+    lbl_date: 'Date', lbl_repeat: 'Repeat',
+    rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
+    lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Example: Family',
+    sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
+    btn_save: 'Save event', btn_save_edit: 'Save changes', btn_cancel: 'Cancel',
+    h_events: 'Events', count: '{n} events', count1: '{n} event',
+    empty_title: 'Add your first event',
+    empty_hint: 'Fill in the form above to start counting days.',
+    empty_archived: 'All events are archived. Add a new event in the form above.',
+    archive: 'Archive ({n})', archive_last: 'Last date: {d}',
+    btn_handled: 'Mark as handled', btn_edit: 'Edit', btn_delete: 'Delete', btn_restore: 'Restore',
+    handle_label: 'Next date?', btn_ok: 'Save',
+    handle_hint: 'Fill in to move the event to that date. Leave empty to archive this event.',
+    every_monthly: 'Every month', every_yearly: 'Every year',
+    rel_today: 'Today', rel_tomorrow: 'Tomorrow', rel_left: '{n} days left', rel_over: 'Overdue by {n} days', rel_over1: 'Overdue by {n} day',
+    cd_left_unit: ' days left', cd_over_pre: 'Overdue by ', cd_over_suf: ' days', cd_over_suf1: ' day',
+    backup_title: 'Data backup',
+    backup_hint: 'Export saves all events to a JSON file (plain text, keep it somewhere safe). Import replaces all data in this browser with the contents of a backup file.',
+    btn_export: 'Export to JSON', btn_import: 'Import from JSON', file_aria: 'Choose a JSON backup file',
+    m_name_req: 'Event name is required.',
+    m_name_long: 'Event name must be at most {max} characters.',
+    m_date_req: 'Date is required and must be valid (year {min}-{max}).',
+    m_cat_long: 'Category must be at most {max} characters.',
+    m_repeat_bad: 'Invalid repeat option.',
+    m_ctrl: 'Text contains characters that are not allowed.',
+    m_full: 'The number of events has reached the limit of {max}.',
+    m_gone: 'The event you were editing no longer exists.',
+    m_savefail: 'Could not save: browser storage is full or blocked.',
+    m_nostorage: 'Browser storage is not available, so data will not be saved.',
+    m_due: 'Due on {d} ({rel})',
+    m_handled_next: '"{name}" handled. Next: {d} ({rel})',
+    m_hdate_bad: 'Invalid date.',
+    m_hdate_past: 'The next date cannot be before today.',
+    m_archived: '"{name}" handled and moved to the archive.',
+    m_moved: '"{name}" moved to {d} ({rel})',
+    m_restored: 'Event restored from the archive.',
+    m_deleted: 'Event deleted.',
+    c_delete: 'Delete event "{name}"? This cannot be undone.',
+    m_export: '{n} events exported to {file}.',
+    i_notjson: 'The file is not valid JSON.',
+    i_shape: 'Wrong format: the file must be a How Many Days backup object.',
+    i_app: 'Wrong format: this file is not a How Many Days backup.',
+    i_version: 'Unsupported backup version (expected version 1).',
+    i_events: 'Wrong format: the "events" list was not found.',
+    i_many: 'Too many events (maximum {max}).',
+    i_item: 'Event #{n} rejected: {why}.',
+    i_dup: 'duplicate id',
+    i_big: 'File is too large (maximum 1 MB).',
+    i_read: 'The file could not be read.',
+    i_prefix: 'Import cancelled. ',
+    i_cancelled: 'Import cancelled.',
+    i_confirm: 'Import will replace the {cur} existing events with {n} events from the file. Continue?',
+    i_ok: '{n} events imported successfully.',
+    e_notobj: 'not an object',
+    e_id: 'invalid id',
+    e_nametype: 'name must be text',
+    e_nameempty: 'name is empty',
+    e_namelong: 'name is longer than {max} characters',
+    e_namectrl: 'name contains control characters',
+    e_date: 'invalid date (format YYYY-MM-DD, year {min}-{max})',
+    e_cattype: 'category must be text',
+    e_catlong: 'category is longer than {max} characters',
+    e_catctrl: 'category contains control characters',
+    e_repeat: 'repeat must be none, monthly or yearly',
+    e_handled: 'invalid "handled" date',
+    e_archived: '"archived" must be true or false'
+  }
+};
+var lang = 'id';
+
+// Terjemahan; hasilnya hanya dipakai lewat textContent dan atribut.
+function t(key, params) {
+  var str = I18N[lang][key];
+  if (str === undefined) str = I18N.id[key];
+  if (!params) return str;
+  return str.replace(/\{(\w+)\}/g, function (m, k) { return params[k] !== undefined ? String(params[k]) : m; });
+}
+function loadLang() {
+  try { var v = localStorage.getItem(LANG_KEY); if (v === 'id' || v === 'en') lang = v; } catch (e) { /* abaikan */ }
+}
+function saveLang() { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* abaikan */ } }
 
 /* ============ Logika tanggal (murni, tanpa DOM) ============ */
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -273,7 +454,7 @@ function todayParts() {
 }
 function formatLong(p) {
   var wd = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
-  return DAY_NAMES[wd] + ', ' + p.d + ' ' + MONTH_NAMES[p.m - 1] + ' ' + p.y;
+  return DAYS[lang][wd] + ', ' + p.d + ' ' + MONTHS[lang][p.m - 1] + ' ' + p.y;
 }
 
 // Kemunculan paling awal yang >= lowerN. Tanggal 29-31 bulanan dan 29 Februari tahunan
@@ -312,38 +493,39 @@ function describe(ev, todayN) {
 }
 
 function relText(diff) {
-  if (diff === 0) return 'Hari ini';
-  if (diff === 1) return 'Besok';
-  if (diff > 1) return diff + ' hari lagi';
-  return 'Terlewat ' + (-diff) + ' hari';
+  if (diff === 0) return t('rel_today');
+  if (diff === 1) return t('rel_tomorrow');
+  if (diff > 1) return t('rel_left', { n: diff });
+  return t(diff === -1 ? 'rel_over1' : 'rel_over', { n: -diff });
 }
 
 /* ============ Validasi data ============ */
 var CTRL = /[\u0000-\u001f\u007f]/;
 
+function bad(key, params) { return { ok: false, error: t(key, params) }; }
 function validateEvent(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'bukan objek' };
-  if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return { ok: false, error: 'id tidak valid' };
-  if (typeof raw.name !== 'string') return { ok: false, error: 'nama harus teks' };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad('e_notobj');
+  if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return bad('e_id');
+  if (typeof raw.name !== 'string') return bad('e_nametype');
   var name = raw.name.trim();
-  if (!name) return { ok: false, error: 'nama kosong' };
-  if (name.length > NAME_MAX) return { ok: false, error: 'nama lebih dari ' + NAME_MAX + ' karakter' };
-  if (CTRL.test(name)) return { ok: false, error: 'nama berisi karakter kontrol' };
-  if (!parseISO(raw.date)) return { ok: false, error: 'tanggal tidak valid (format YYYY-MM-DD, tahun ' + MIN_YEAR + '-' + MAX_YEAR + ')' };
+  if (!name) return bad('e_nameempty');
+  if (name.length > NAME_MAX) return bad('e_namelong', { max: NAME_MAX });
+  if (CTRL.test(name)) return bad('e_namectrl');
+  if (!parseISO(raw.date)) return bad('e_date', { min: MIN_YEAR, max: MAX_YEAR });
   var cat = '';
   if (raw.category !== undefined && raw.category !== null) {
-    if (typeof raw.category !== 'string') return { ok: false, error: 'kategori harus teks' };
+    if (typeof raw.category !== 'string') return bad('e_cattype');
     cat = raw.category.trim();
-    if (cat.length > CAT_MAX) return { ok: false, error: 'kategori lebih dari ' + CAT_MAX + ' karakter' };
-    if (CTRL.test(cat)) return { ok: false, error: 'kategori berisi karakter kontrol' };
+    if (cat.length > CAT_MAX) return bad('e_catlong', { max: CAT_MAX });
+    if (CTRL.test(cat)) return bad('e_catctrl');
   }
-  if (REPEATS.indexOf(raw.repeat) === -1) return { ok: false, error: 'pengulangan harus none, monthly, atau yearly' };
+  if (REPEATS.indexOf(raw.repeat) === -1) return bad('e_repeat');
   var handled = null;
   if (raw.handled !== undefined && raw.handled !== null) {
-    if (!parseISO(raw.handled)) return { ok: false, error: 'tanggal "handled" tidak valid' };
+    if (!parseISO(raw.handled)) return bad('e_handled');
     handled = raw.repeat === 'none' ? null : raw.handled;
   }
-  if (raw.archived !== undefined && typeof raw.archived !== 'boolean') return { ok: false, error: '"archived" harus true atau false' };
+  if (raw.archived !== undefined && typeof raw.archived !== 'boolean') return bad('e_archived');
   return {
     ok: true,
     ev: {
@@ -414,9 +596,35 @@ function mutate(fn) {
   state.events = next;
   return true;
 }
-var SAVE_FAIL = 'Gagal menyimpan: penyimpanan browser penuh atau diblokir.';
+
+/* ============ Teks statis sesuai bahasa ============ */
+function applyStatic() {
+  document.documentElement.lang = lang;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { n.textContent = t(n.getAttribute('data-i18n')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (n) { n.placeholder = t(n.getAttribute('data-i18n-ph')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { n.setAttribute('aria-label', t(n.getAttribute('data-i18n-aria'))); });
+  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+  });
+  updateFormTexts();
+}
+function updateFormTexts() {
+  $('form-title').textContent = t(state.editingId ? 'form_edit' : 'form_add');
+  $('f-submit').textContent = t(state.editingId ? 'btn_save_edit' : 'btn_save');
+}
+function setLang(next) {
+  if (next !== 'id' && next !== 'en') return;
+  lang = next;
+  saveLang();
+  setMsg($('form-msg'), '');
+  setMsg($('backup-msg'), '');
+  applyStatic();
+  render();
+}
 
 /* ============ Render ============ */
+function repeatLabel(r) { return r === 'monthly' ? t('every_monthly') : r === 'yearly' ? t('every_yearly') : ''; }
+
 function render() {
   var tn = dayNum(todayParts());
   var active = [], archived = [];
@@ -424,26 +632,24 @@ function render() {
     if (ev.archived) archived.push(ev);
     else active.push({ ev: ev, info: describe(ev, tn) });
   });
-  active.sort(function (a, b) { return a.info.n - b.info.n || a.ev.name.localeCompare(b.ev.name, 'id'); });
+  active.sort(function (a, b) { return a.info.n - b.info.n || a.ev.name.localeCompare(b.ev.name, lang); });
 
   // Saran kategori dari kategori yang pernah dipakai
   var cats = {}, dl = $('cat-list');
   state.events.forEach(function (ev) { if (ev.category) cats[ev.category] = true; });
   dl.replaceChildren();
-  Object.keys(cats).sort(function (a, b) { return a.localeCompare(b, 'id'); }).forEach(function (c) {
+  Object.keys(cats).sort(function (a, b) { return a.localeCompare(b, lang); }).forEach(function (c) {
     var o = document.createElement('option'); o.value = c; dl.appendChild(o);
   });
 
   var root = $('list-root');
   root.replaceChildren();
-  $('count-total').textContent = active.length ? active.length + ' acara' : '';
+  $('count-total').textContent = active.length ? t(active.length === 1 ? 'count1' : 'count', { n: active.length }) : '';
 
   if (!active.length) {
     var empty = el('div', 'card empty');
-    empty.appendChild(el('p', null, 'Tambah acara pertamamu'));
-    empty.appendChild(el('p', 'hint', archived.length
-      ? 'Semua acara sudah diarsipkan. Tambah acara baru di formulir atas.'
-      : 'Isi formulir di atas untuk mulai menghitung hari.'));
+    empty.appendChild(el('p', null, t('empty_title')));
+    empty.appendChild(el('p', 'hint', t(archived.length ? 'empty_archived' : 'empty_hint')));
     root.appendChild(empty);
   } else {
     var ul = el('ul', 'events');
@@ -452,7 +658,7 @@ function render() {
   }
 
   $('archive').hidden = archived.length === 0;
-  $('archive-summary').textContent = 'Arsip (' + archived.length + ')';
+  $('archive-summary').textContent = t('archive', { n: archived.length });
   var al = $('archive-list');
   al.replaceChildren();
   archived.forEach(function (ev) { al.appendChild(buildArchiveItem(ev)); });
@@ -461,7 +667,7 @@ function render() {
 }
 
 function signature() {
-  return toISO(todayParts()) + '|' + JSON.stringify(state.events);
+  return lang + '|' + toISO(todayParts()) + '|' + JSON.stringify(state.events);
 }
 
 function button(label, cls, onClick) {
@@ -479,7 +685,7 @@ function buildCard(it) {
   var top = el('div', 'event-top');
   var main = el('div', 'event-main');
   main.appendChild(el('h3', 'event-title', ev.name));
-  main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (REPEAT_LABEL[ev.repeat] ? ' \u00B7 ' + REPEAT_LABEL[ev.repeat] : '')));
+  main.appendChild(el('p', 'event-meta', formatLong(info.occ) + (repeatLabel(ev.repeat) ? ' \u00B7 ' + repeatLabel(ev.repeat) : '')));
   if (ev.category) main.appendChild(el('span', 'chip', ev.category));
   top.appendChild(main);
 
@@ -487,11 +693,11 @@ function buildCard(it) {
   cd.style.margin = '0';
   if (info.diff > 1) {
     cd.appendChild(el('span', 'num', String(info.diff)));
-    cd.appendChild(el('span', 'unit', ' hari lagi'));
+    cd.appendChild(el('span', 'unit', t('cd_left_unit')));
   } else if (info.diff < 0) {
-    cd.appendChild(el('span', 'unit warn', 'Terlewat '));
+    cd.appendChild(el('span', 'unit warn', t('cd_over_pre')));
     cd.appendChild(el('span', 'num', String(-info.diff)));
-    cd.appendChild(el('span', 'unit', ' hari'));
+    cd.appendChild(el('span', 'unit', t(info.diff === -1 ? 'cd_over_suf1' : 'cd_over_suf')));
   } else {
     cd.appendChild(el('span', 'word', relText(info.diff)));
   }
@@ -499,9 +705,9 @@ function buildCard(it) {
   li.appendChild(top);
 
   var act = el('div', 'event-actions');
-  act.appendChild(button('Sudah ditangani', 'primary', function () { onHandled(ev.id); }));
-  act.appendChild(button('Ubah', '', function () { startEdit(ev.id); }));
-  act.appendChild(button('Hapus', 'danger', function () { onDelete(ev.id); }));
+  act.appendChild(button(t('btn_handled'), 'primary', function () { onHandled(ev.id); }));
+  act.appendChild(button(t('btn_edit'), '', function () { startEdit(ev.id); }));
+  act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
   li.appendChild(act);
 
   if (state.handle && state.handle.id === ev.id && ev.repeat === 'none') li.appendChild(buildHandlePanel(ev));
@@ -512,18 +718,18 @@ function buildHandlePanel(ev) {
   var f = el('form', 'handle-form');
   f.noValidate = true;
   var inputId = 'h-' + ev.id;
-  var lab = el('label', null, 'Tanggal berikutnya?');
+  var lab = el('label', null, t('handle_label'));
   lab.htmlFor = inputId;
   var inp = document.createElement('input');
   inp.type = 'date'; inp.id = inputId; inp.min = '1900-01-01'; inp.max = '2200-12-31';
   inp.value = state.handle.value || '';
   inp.addEventListener('input', function () { state.handle.value = inp.value; });
   var row = el('div', 'row');
-  var ok = el('button', 'btn small primary', 'Simpan'); ok.type = 'submit';
-  var no = el('button', 'btn small', 'Batal'); no.type = 'button';
+  var ok = el('button', 'btn small primary', t('btn_ok')); ok.type = 'submit';
+  var no = el('button', 'btn small', t('btn_cancel')); no.type = 'button';
   no.addEventListener('click', function () { state.handle = null; render(); });
   row.appendChild(inp); row.appendChild(ok); row.appendChild(no);
-  var hint = el('p', 'hint', 'Isi untuk memindahkan acara ke tanggal itu. Kosongkan untuk mengarsipkan acara ini.');
+  var hint = el('p', 'hint', t('handle_hint'));
   var err = el('p', 'msg', ''); err.setAttribute('role', 'alert');
   f.appendChild(lab); f.appendChild(row); f.appendChild(hint); f.appendChild(err);
   f.addEventListener('submit', function (e) {
@@ -539,12 +745,12 @@ function buildArchiveItem(ev) {
   var top = el('div', 'event-top');
   var main = el('div', 'event-main');
   main.appendChild(el('h3', 'event-title', ev.name));
-  main.appendChild(el('p', 'event-meta', 'Tanggal terakhir: ' + formatLong(parseISO(ev.date)) + (ev.category ? ' \u00B7 ' + ev.category : '')));
+  main.appendChild(el('p', 'event-meta', t('archive_last', { d: formatLong(parseISO(ev.date)) }) + (ev.category ? ' \u00B7 ' + ev.category : '')));
   top.appendChild(main);
   var act = el('div', 'event-actions');
   act.style.marginTop = '0';
-  act.appendChild(button('Kembalikan', '', function () { onRestore(ev.id); }));
-  act.appendChild(button('Hapus', 'danger', function () { onDelete(ev.id); }));
+  act.appendChild(button(t('btn_restore'), '', function () { onRestore(ev.id); }));
+  act.appendChild(button(t('btn_delete'), 'danger', function () { onDelete(ev.id); }));
   top.appendChild(act);
   li.appendChild(top);
   return li;
@@ -554,8 +760,7 @@ function buildArchiveItem(ev) {
 function resetForm() {
   $('event-form').reset();
   state.editingId = null;
-  $('form-title').textContent = 'Tambah acara';
-  $('f-submit').textContent = 'Simpan acara';
+  updateFormTexts();
   $('f-cancel').hidden = true;
 }
 
@@ -567,8 +772,7 @@ function startEdit(id) {
   $('f-date').value = ev.date;
   $('f-cat').value = ev.category;
   $('f-repeat').value = ev.repeat;
-  $('form-title').textContent = 'Ubah acara';
-  $('f-submit').textContent = 'Simpan perubahan';
+  updateFormTexts();
   $('f-cancel').hidden = false;
   setMsg($('form-msg'), '');
   $('event-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -588,12 +792,12 @@ function onSubmit(e) {
   var cat = $('f-cat').value.trim();
   var repeat = $('f-repeat').value;
 
-  if (!name) return fail(msg, 'Nama acara wajib diisi.', 'f-name');
-  if (name.length > NAME_MAX) return fail(msg, 'Nama acara maksimal ' + NAME_MAX + ' karakter.', 'f-name');
-  if (!parseISO(date)) return fail(msg, 'Tanggal wajib diisi dengan tanggal yang valid (tahun ' + MIN_YEAR + '-' + MAX_YEAR + ').', 'f-date');
-  if (cat.length > CAT_MAX) return fail(msg, 'Kategori maksimal ' + CAT_MAX + ' karakter.', 'f-cat');
-  if (REPEATS.indexOf(repeat) === -1) return fail(msg, 'Pengulangan tidak valid.');
-  if (CTRL.test(name) || CTRL.test(cat)) return fail(msg, 'Teks mengandung karakter yang tidak diizinkan.');
+  if (!name) return fail(msg, t('m_name_req'), 'f-name');
+  if (name.length > NAME_MAX) return fail(msg, t('m_name_long', { max: NAME_MAX }), 'f-name');
+  if (!parseISO(date)) return fail(msg, t('m_date_req', { min: MIN_YEAR, max: MAX_YEAR }), 'f-date');
+  if (cat.length > CAT_MAX) return fail(msg, t('m_cat_long', { max: CAT_MAX }), 'f-cat');
+  if (REPEATS.indexOf(repeat) === -1) return fail(msg, t('m_repeat_bad'));
+  if (CTRL.test(name) || CTRL.test(cat)) return fail(msg, t('m_ctrl'));
 
   var savedEv = null, editingId = state.editingId, problem = null;
   var ok = mutate(function (list) {
@@ -614,15 +818,14 @@ function onSubmit(e) {
     savedEv = { id: newId(), name: name, date: date, category: cat, repeat: repeat, handled: null, archived: false };
     return list.concat([savedEv]);
   });
-  if (problem === 'full') return fail(msg, 'Jumlah acara sudah mencapai batas ' + MAX_EVENTS + '.');
-  if (problem === 'gone') { resetForm(); render(); return fail(msg, 'Acara yang diubah sudah tidak ada.'); }
-  if (!ok) return fail(msg, SAVE_FAIL);
+  if (problem === 'full') return fail(msg, t('m_full', { max: MAX_EVENTS }));
+  if (problem === 'gone') { resetForm(); render(); return fail(msg, t('m_gone')); }
+  if (!ok) return fail(msg, t('m_savefail'));
 
   var info = describe(savedEv, dayNum(todayParts()));
-  var rel = info.diff < 0 ? 'terlewat ' + (-info.diff) + ' hari' : relText(info.diff).toLowerCase();
   resetForm();
   render();
-  setMsg(msg, 'Jatuh pada ' + formatLong(info.occ) + ' (' + rel + ')', 'ok');
+  setMsg(msg, t('m_due', { d: formatLong(info.occ), rel: relText(info.diff).toLowerCase() }), 'ok');
 }
 
 /* ============ Aksi: sudah ditangani ============ */
@@ -645,10 +848,10 @@ function onHandled(id) {
       return updated;
     });
   });
-  if (!ok || !updated) return fail(msg, SAVE_FAIL);
+  if (!ok || !updated) return fail(msg, t('m_savefail'));
   var nx = describe(updated, tn);
   render();
-  setMsg(msg, '"' + ev.name + '" ditangani. Berikutnya: ' + formatLong(nx.occ) + ' (' + relText(nx.diff).toLowerCase() + ')', 'ok');
+  setMsg(msg, t('m_handled_next', { name: ev.name, d: formatLong(nx.occ), rel: relText(nx.diff).toLowerCase() }), 'ok');
 }
 
 function onHandleSubmit(id, value, errNode) {
@@ -659,8 +862,8 @@ function onHandleSubmit(id, value, errNode) {
   var archive = value === '';
   if (!archive) {
     var p = parseISO(value);
-    if (!p) return setMsg(errNode, 'Tanggal tidak valid.', 'err');
-    if (dayNum(p) < tn) return setMsg(errNode, 'Tanggal berikutnya tidak boleh sebelum hari ini.', 'err');
+    if (!p) return setMsg(errNode, t('m_hdate_bad'), 'err');
+    if (dayNum(p) < tn) return setMsg(errNode, t('m_hdate_past'), 'err');
   }
   var ok = mutate(function (list) {
     return list.map(function (x) {
@@ -670,14 +873,14 @@ function onHandleSubmit(id, value, errNode) {
         : { id: x.id, name: x.name, date: value, category: x.category, repeat: 'none', handled: null, archived: false };
     });
   });
-  if (!ok) return setMsg(errNode, SAVE_FAIL, 'err');
+  if (!ok) return setMsg(errNode, t('m_savefail'), 'err');
   state.handle = null;
   render();
   if (archive) {
-    setMsg(msg, '"' + ev.name + '" ditangani dan dipindahkan ke arsip.', 'ok');
+    setMsg(msg, t('m_archived', { name: ev.name }), 'ok');
   } else {
     var np = parseISO(value);
-    setMsg(msg, '"' + ev.name + '" dipindah ke ' + formatLong(np) + ' (' + relText(dayNum(np) - tn).toLowerCase() + ')', 'ok');
+    setMsg(msg, t('m_moved', { name: ev.name, d: formatLong(np), rel: relText(dayNum(np) - tn).toLowerCase() }), 'ok');
   }
 }
 
@@ -687,21 +890,21 @@ function onRestore(id) {
       return x.id === id ? { id: x.id, name: x.name, date: x.date, category: x.category, repeat: x.repeat, handled: null, archived: false } : x;
     });
   });
-  if (!ok) return fail($('form-msg'), SAVE_FAIL);
+  if (!ok) return fail($('form-msg'), t('m_savefail'));
   render();
-  setMsg($('form-msg'), 'Acara dikembalikan dari arsip.', 'ok');
+  setMsg($('form-msg'), t('m_restored'), 'ok');
 }
 
 function onDelete(id) {
   var ev = findEvent(id);
   if (!ev) return;
-  if (!window.confirm('Hapus acara "' + ev.name + '"? Tindakan ini tidak bisa dibatalkan.')) return;
+  if (!window.confirm(t('c_delete', { name: ev.name }))) return;
   var ok = mutate(function (list) { return list.filter(function (x) { return x.id !== id; }); });
-  if (!ok) return fail($('form-msg'), SAVE_FAIL);
+  if (!ok) return fail($('form-msg'), t('m_savefail'));
   if (state.editingId === id) resetForm();
   if (state.handle && state.handle.id === id) state.handle = null;
   render();
-  setMsg($('form-msg'), 'Acara dihapus.', 'ok');
+  setMsg($('form-msg'), t('m_deleted'), 'ok');
 }
 
 /* ============ Ekspor / impor ============ */
@@ -717,23 +920,23 @@ function exportData() {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  setMsg($('backup-msg'), list.length + ' acara diekspor ke ' + a.download + '.', 'ok');
+  setMsg($('backup-msg'), t('m_export', { n: list.length, file: a.download }), 'ok');
 }
 
 // Mengembalikan {ok:true, events} atau {ok:false, error}. Satu isian salah menolak seluruh file.
 function parseImport(text) {
   var data;
-  try { data = JSON.parse(text); } catch (e) { return { ok: false, error: 'File bukan JSON yang valid.' }; }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: 'Format salah: isi file harus berupa objek cadangan How Many Days.' };
-  if (data.app !== 'how-many-days') return { ok: false, error: 'Format salah: file ini bukan cadangan How Many Days.' };
-  if (data.version !== 1) return { ok: false, error: 'Versi cadangan tidak didukung (diharapkan versi 1).' };
-  if (!Array.isArray(data.events)) return { ok: false, error: 'Format salah: daftar "events" tidak ditemukan.' };
-  if (data.events.length > MAX_EVENTS) return { ok: false, error: 'Terlalu banyak acara (maksimal ' + MAX_EVENTS + ').' };
+  try { data = JSON.parse(text); } catch (e) { return { ok: false, error: t('i_notjson') }; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: t('i_shape') };
+  if (data.app !== 'how-many-days') return { ok: false, error: t('i_app') };
+  if (data.version !== 1) return { ok: false, error: t('i_version') };
+  if (!Array.isArray(data.events)) return { ok: false, error: t('i_events') };
+  if (data.events.length > MAX_EVENTS) return { ok: false, error: t('i_many', { max: MAX_EVENTS }) };
   var out = [], seen = new Set();
   for (var i = 0; i < data.events.length; i++) {
     var v = validateEvent(data.events[i]);
-    if (!v.ok) return { ok: false, error: 'Acara ke-' + (i + 1) + ' ditolak: ' + v.error + '.' };
-    if (seen.has(v.ev.id)) return { ok: false, error: 'Acara ke-' + (i + 1) + ' ditolak: id ganda.' };
+    if (!v.ok) return { ok: false, error: t('i_item', { n: i + 1, why: v.error }) };
+    if (seen.has(v.ev.id)) return { ok: false, error: t('i_item', { n: i + 1, why: t('i_dup') }) };
     seen.add(v.ev.id);
     out.push(v.ev);
   }
@@ -743,22 +946,22 @@ function parseImport(text) {
 function onImportFile(file) {
   var msg = $('backup-msg');
   if (!file) return;
-  if (file.size > MAX_IMPORT_BYTES) return setMsg(msg, 'Impor dibatalkan. File terlalu besar (maksimal 1 MB).', 'err');
+  if (file.size > MAX_IMPORT_BYTES) return setMsg(msg, t('i_prefix') + t('i_big'), 'err');
   var reader = new FileReader();
-  reader.onerror = function () { setMsg(msg, 'Impor dibatalkan. File tidak bisa dibaca.', 'err'); };
+  reader.onerror = function () { setMsg(msg, t('i_prefix') + t('i_read'), 'err'); };
   reader.onload = function () {
     var res = parseImport(String(reader.result));
-    if (!res.ok) return setMsg(msg, 'Impor dibatalkan. ' + res.error, 'err');
+    if (!res.ok) return setMsg(msg, t('i_prefix') + res.error, 'err');
     var current = loadEvents().length;
-    if (current > 0 && !window.confirm('Impor akan mengganti ' + current + ' acara yang ada dengan ' + res.events.length + ' acara dari file. Lanjutkan?')) {
-      return setMsg(msg, 'Impor dibatalkan.', '');
+    if (current > 0 && !window.confirm(t('i_confirm', { cur: current, n: res.events.length }))) {
+      return setMsg(msg, t('i_cancelled'), '');
     }
-    if (!saveEvents(res.events)) return setMsg(msg, SAVE_FAIL, 'err');
+    if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
     state.events = res.events;
     state.handle = null;
     resetForm();
     render();
-    setMsg(msg, res.events.length + ' acara berhasil diimpor.', 'ok');
+    setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
   };
   reader.readAsText(file);
 }
@@ -780,15 +983,20 @@ function init() {
     onImportFile(f);
     e.target.value = '';
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#lang-group button'), function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   window.addEventListener('focus', refresh);
   window.addEventListener('pageshow', refresh);
   window.addEventListener('storage', function (e) { if (e.key === STORAGE_KEY) refresh(); });
   setInterval(refresh, 60000); // menangkap pergantian hari saat tab tetap terbuka
 
+  loadLang();
   state.events = loadEvents();
+  applyStatic();
   render();
-  if (!storageOk) setMsg($('form-msg'), 'Penyimpanan browser tidak tersedia, data tidak akan tersimpan.', 'err');
+  if (!storageOk) setMsg($('form-msg'), t('m_nostorage'), 'err');
 }
 init();
 </script>
