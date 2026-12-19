@@ -43,7 +43,7 @@
     -webkit-font-smoothing: antialiased;
   }
   html { scroll-padding-top: 120px; overflow-x: clip; }
-  .wrap { --px: 20px; --pt: 0px; --hp: 14px; max-width: 1040px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
+  .wrap { --px: 20px; --pt: 0px; --hp: 14px; max-width: 1280px; margin: 0 auto; padding: var(--pt) var(--px) 64px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; }
   header h1 { flex: 1; min-width: 0; }
   header { flex-wrap: wrap; position: sticky; top: 0; z-index: 30; background: var(--bg); transform: translateZ(0); will-change: transform; contain: layout paint; margin: 0 calc(-1 * var(--px)) 0; padding: var(--hp) var(--px) 0; }
@@ -106,13 +106,13 @@
     .field.full.f-cat-box { grid-column: 2; grid-row: 3; }
   }
   @media (min-width: 800px) {
-    .event-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 24px; padding: 14px 20px; }
+    .event-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 28px; padding: 14px 20px; }
     .event-card > .event-top { display: contents; }
-    .event-card .event-main { grid-column: 1; }
-    .event-card .countdown { grid-column: 2; max-width: none; width: 108px; box-sizing: border-box; }
-    .event-card > .event-actions { grid-column: 3; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; }
+    .event-card .event-main { grid-column: 1; grid-row: 1; }
+    .event-card .countdown { grid-column: 3; grid-row: 1; max-width: none; width: 108px; box-sizing: border-box; }
+    .event-card > .event-actions { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; gap: 6px; }
     .event-card .event-actions .btn.danger { margin-left: 0; }
-    .event-card > .handle-form { grid-column: 1 / -1; }
+    .event-card > .handle-form { grid-column: 1 / -1; grid-row: 2; }
   }
 
 
@@ -295,7 +295,7 @@
       <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
     </div>
   </header>
-  <p class="privacy" data-i18n="privacy">Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.</p>
+  <p class="privacy" data-i18n="privacy">Data hanya di browser ini (localStorage), bukan di server, dan hilang jika data situs dihapus. Ekspor berkala sebagai cadangan.</p>
 
   <noscript><p class="msg err" style="display:block">Aplikasi ini membutuhkan JavaScript. / This app requires JavaScript.</p></noscript>
 
@@ -428,7 +428,7 @@ var I18N = {
     wheel_day: 'Hari', wheel_month: 'Bulan', wheel_year: 'Tahun',
     app_title: 'Berapa Hari Lagi?',
     contact_lead: 'Saran dan permintaan lain dapat disampaikan melalui email ke',
-    privacy: 'Data hanya tersimpan di browser ini (localStorage), bukan di server. Jika data situs dihapus atau browser diganti, data ikut hilang, jadi ekspor secara berkala sebagai cadangan.',
+    privacy: 'Data hanya di browser ini (localStorage), bukan di server, dan hilang jika data situs dihapus. Ekspor berkala sebagai cadangan.',
     form_add: 'Tambah Item', form_edit: 'Ubah Item',
     lbl_name: 'Nama Item', ph_name: 'Contoh: Tagihan listrik',
     lbl_date: 'Tanggal', btn_today: 'Hari ini', lbl_repeat: 'Pengulangan',
@@ -510,7 +510,7 @@ var I18N = {
     wheel_day: 'Day', wheel_month: 'Month', wheel_year: 'Year',
     app_title: 'How Many Days?',
     contact_lead: 'Suggestions and other requests are welcome. Please email',
-    privacy: 'Data is stored only in this browser (localStorage), not on a server. If site data is cleared or you switch browsers, the data is lost, so export regularly as a backup.',
+    privacy: 'Data stays in this browser (localStorage), not on a server, and is lost if site data is cleared. Export regularly as a backup.',
     form_add: 'Add Item', form_edit: 'Edit Item',
     lbl_name: 'Item Name', ph_name: 'Example: Electricity bill',
     lbl_date: 'Date', btn_today: 'Today', lbl_repeat: 'Repeat',
