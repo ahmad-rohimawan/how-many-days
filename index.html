@@ -64,6 +64,10 @@
   .theme[aria-checked="true"] { background: #0071e3; border-color: #0071e3; }
   .lang:focus-visible, .theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .lang span, .theme::after { transition: none; } }
+  .info-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--tg-line); background: var(--tg-bg); color: var(--tg-ink); font: italic 700 16px/1 Georgia, 'Times New Roman', serif; cursor: pointer; flex: none; transition: border-color .15s, color .15s; }
+  .info-btn:hover { border-color: var(--accent); color: var(--text); }
+  .info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .info-btn { width: 34px; height: 34px; } }
   header svg { flex: none; margin-left: -5px; }
   h1 { font-size: 28px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
@@ -120,6 +124,19 @@
   .link-btn:hover { text-decoration: underline; }
   .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (pointer: coarse) { .link-btn { min-height: 44px; padding: 10px 8px; } }
+  /* Panduan (tur) */
+  .tour-hl { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 14px; transition: outline-color .2s; }
+  .tour { position: fixed; z-index: 60; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+  .tour[hidden] { display: none; }
+  .tour-step { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+  .tour h3 { margin: 0 0 6px; font-size: 17px; outline: none; }
+  .tour p.tour-body { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--text); }
+  .tour-foot { display: flex; align-items: center; gap: 8px; }
+  .tour-dots { display: flex; gap: 5px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+  .tour-dots i.on { background: var(--accent); }
+  .tour .btn[disabled] { opacity: .4; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .tour-hl { transition: none; } }
   .wheel-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
   @media (prefers-reduced-motion: reduce) { .wcol { scroll-behavior: auto; } }
   label, .label { font-size: 14px; font-weight: 600; }
@@ -238,6 +255,7 @@
     <h1 data-i18n="app_title">How Many Days?</h1>
     <div class="clock" id="clock"><span id="clock-date"></span><span id="clock-time"></span></div>
     <div class="ctrl">
+      <button type="button" class="info-btn" id="info-btn" aria-haspopup="dialog" data-i18n-aria="info_aria" aria-label="How to use">i</button>
       <button type="button" class="lang" id="lang-btn" data-i18n-aria="lang_group" aria-label="Language"><span data-l="en" class="on">EN</span><span data-l="id">ID</span></button>
       <button type="button" class="theme" id="theme-btn" role="switch" aria-checked="true" data-i18n-aria="theme_aria" aria-label="Dark theme"></button>
     </div>
@@ -284,7 +302,7 @@
 
   <div class="list-head">
     <h2 data-i18n="h_events">Item</h2>
-    <span class="list-tools"><button type="button" class="link-btn" id="undo-btn" hidden></button><span class="count-total" id="count-total"></span></span>
+    <span class="list-tools"><button type="button" class="link-btn" id="undo-btn" hidden></button><button type="button" class="link-btn" id="keep-btn" hidden></button><span class="count-total" id="count-total"></span></span>
   </div>
   <div id="list-root"></div>
 
@@ -307,6 +325,17 @@
   <p class="contact"><span data-i18n="contact_lead">Saran dan permintaan lain dapat disampaikan melalui email ke</span> <a href="mailto:mail@ahmad-rohimawan.my.id">mail@ahmad-rohimawan.my.id</a>.</p>
 </div>
 
+<div class="tour" id="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
+  <p class="tour-step" id="tour-step"></p>
+  <h3 id="tour-title" tabindex="-1"></h3>
+  <p class="tour-body" id="tour-body" aria-live="polite"></p>
+  <div class="tour-foot">
+    <button type="button" class="link-btn" id="tour-skip"></button>
+    <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+    <button type="button" class="btn small" id="tour-back"></button>
+    <button type="button" class="btn small primary" id="tour-next"></button>
+  </div>
+</div>
 <script>
 'use strict';
 
@@ -360,6 +389,8 @@ var I18N = {
     rep_none: 'Tidak ada', rep_monthly: 'Bulanan', rep_yearly: 'Tahunan',
     lbl_cat: 'Kategori', optional: '(opsional)', ph_cat: 'Ketik kategori sendiri', cat_custom: '+ Kustom',
     sensitive: 'Jangan isi nomor kartu, kata sandi, atau data sensitif lain. Data disimpan tanpa enkripsi di browser ini.',
+    info_aria: 'Panduan penggunaan', tour_step: 'Langkah {n} dari {m}', tour_next: 'Lanjut', tour_back: 'Mundur', tour_skip: 'Lewati', tour_done: 'Selesai',
+    btn_keep: 'Simpan', keep_title: 'Simpan perubahan dan hapus riwayat Kembalikan', m_kept: 'Perubahan disimpan. Riwayat Kembalikan dihapus.',
     btn_undo: 'Kembalikan', undo_title: 'Kembalikan perubahan terakhir', m_undone: 'Perubahan terakhir dikembalikan.',
     btn_save: 'Simpan Item', btn_save_edit: 'Simpan Perubahan', btn_cancel: 'Batal',
     h_events: 'Item', count: '{n} item', count1: '{n} item',
@@ -437,6 +468,8 @@ var I18N = {
     rep_none: 'None', rep_monthly: 'Monthly', rep_yearly: 'Yearly',
     lbl_cat: 'Category', optional: '(optional)', ph_cat: 'Type your own category', cat_custom: '+ Custom',
     sensitive: 'Do not enter card numbers, passwords, or other sensitive data. Data is stored unencrypted in this browser.',
+    info_aria: 'How to use', tour_step: 'Step {n} of {m}', tour_next: 'Next', tour_back: 'Back', tour_skip: 'Skip', tour_done: 'Done',
+    btn_keep: 'Keep', keep_title: 'Keep the changes and clear the Undo history', m_kept: 'Changes kept. Undo history cleared.',
     btn_undo: 'Undo', undo_title: 'Undo the last change', m_undone: 'Last change undone.',
     btn_save: 'Save Item', btn_save_edit: 'Save Changes', btn_cancel: 'Cancel',
     h_events: 'Items', count: '{n} items', count1: '{n} item',
@@ -724,10 +757,19 @@ function onUndo() {
   render();
   setMsg(msg, t('m_undone'), 'ok');
 }
+function onKeep() {
+  state.undo.length = 0;
+  updateUndoBtn();
+  setMsg($('form-msg'), t('m_kept'), 'ok');
+}
 function updateUndoBtn() {
   var b = $('undo-btn'), n = state.undo.length;
   b.hidden = n === 0;
   b.title = t('undo_title');
+  var k = $('keep-btn');
+  k.hidden = n === 0;
+  k.textContent = t('btn_keep');
+  k.title = t('keep_title');
   b.textContent = t('btn_undo') + (n > 1 ? ' (' + n + ')' : '');
 }
 
@@ -754,6 +796,7 @@ function applyStatic() {
   refreshSegments();
   refreshChips();
   if ($('clock-time')) tickClock();
+  if (typeof tourOnLang === 'function' && $('tour')) tourOnLang();
 }
 function updateFormTexts() {
   $('form-title').textContent = t(state.editingId ? 'form_edit' : 'form_add');
@@ -905,6 +948,101 @@ function buildArchiveItem(ev) {
   top.appendChild(act);
   li.appendChild(top);
   return li;
+}
+
+/* ============ Panduan (tur langkah demi langkah) ============ */
+var TOUR = {
+  id: [
+    { sel: '#f-name', up: '.field', t: 'Tambah item', b: 'Ketik nama apa pun yang punya tanggal: tagihan, cicilan, masa berlaku dokumen, atau ulang tahun.' },
+    { sel: '.wheel', t: 'Pilih tanggal', b: 'Gulir kolom hari, bulan, dan tahun seperti jam putar di iPhone. Tombol Hari ini mengembalikan pilihan ke tanggal hari ini.' },
+    { sel: '.seg', t: 'Pengulangan', b: 'Pilih Tidak ada, Bulanan, atau Tahunan. Item bulanan tanggal 29 sampai 31 jatuh di hari terakhir pada bulan yang lebih pendek.' },
+    { sel: '.chips', t: 'Kategori', b: 'Pilih salah satu saran, atau tekan + Kustom untuk menulis sendiri. Kategori buatanmu tersimpan dan muncul sebagai pilihan berikutnya. Boleh dikosongkan.' },
+    { sel: '#f-submit', t: 'Simpan', b: 'Tekan Simpan Item. Item langsung masuk daftar di bawah, diurutkan dari tanggal yang paling dekat.' },
+    { sel: '#list-root', alt: '.list-head', t: 'Hitung mundur', b: 'Setiap kartu menampilkan sisa hari. Angka berwarna biru berarti 7 hari atau kurang, warna hangat berarti sudah terlewat.' },
+    { sel: '.event-actions', alt: '.list-head', t: 'Sudah ditangani', b: 'Untuk item berulang, tanggalnya pindah ke kemunculan berikutnya. Untuk item sekali, isi tanggal baru atau kosongkan untuk memindahkannya ke Arsip. Ubah dan Hapus ada di sebelahnya.' },
+    { sel: '#undo-btn', alt: '.list-head', t: 'Salah klik?', b: 'Tombol Kembalikan di samping jumlah item mengembalikan perubahan terakhir, satu langkah demi satu (sampai 30 langkah, selama halaman tidak ditutup).' },
+    { sel: '#backup-title', up: '.card', t: 'Cadangan data', b: 'Data hanya tersimpan di browser ini. Ekspor ke JSON secara berkala, dan impor kembali jika berpindah browser atau perangkat.' },
+    { sel: '.ctrl', t: 'Bahasa dan tema', b: 'Ganti EN atau ID di sini, serta mode gelap atau terang. Tombol i ini membuka panduan lagi kapan saja.' }
+  ],
+  en: [
+    { sel: '#f-name', up: '.field', t: 'Add an item', b: 'Type any name that has a date: a bill, an installment, a document expiry, or a birthday.' },
+    { sel: '.wheel', t: 'Pick a date', b: 'Scroll the day, month and year columns like the iPhone date wheel. The Today button resets the choice to today.' },
+    { sel: '.seg', t: 'Repeat', b: 'Choose None, Monthly or Yearly. A monthly item on the 29th to 31st falls on the last day of shorter months.' },
+    { sel: '.chips', t: 'Category', b: 'Pick a suggestion, or press + Custom to write your own. Categories you create are remembered and shown as choices next time. Optional.' },
+    { sel: '#f-submit', t: 'Save', b: 'Press Save Item. It appears in the list below, sorted from the nearest date.' },
+    { sel: '#list-root', alt: '.list-head', t: 'Countdown', b: 'Each card shows the days left. A blue number means 7 days or less, a warm colour means it is overdue.' },
+    { sel: '.event-actions', alt: '.list-head', t: 'Mark as handled', b: 'A repeating item moves to its next occurrence. A one-time item asks for a new date, or leave it empty to move it to the Archive. Edit and Delete are next to it.' },
+    { sel: '#undo-btn', alt: '.list-head', t: 'Clicked by mistake?', b: 'The Undo button next to the item count reverses the last change, one step at a time (up to 30 steps, while the page stays open).' },
+    { sel: '#backup-title', up: '.card', t: 'Data backup', b: 'Data is stored only in this browser. Export to JSON regularly, and import it back if you switch browser or device.' },
+    { sel: '.ctrl', t: 'Language and theme', b: 'Switch EN or ID here, and dark or light mode. The i button opens this guide again any time.' }
+  ]
+};
+var tour = { i: 0, open: false, hl: null };
+function tourTarget(st) {
+  var e = document.querySelector(st.sel);
+  if (e && st.up) e = e.closest(st.up) || e;
+  if (!e || e.hidden || e.offsetParent === null) e = st.alt ? document.querySelector(st.alt) : null;
+  return e;
+}
+function tourClearHl() { if (tour.hl) { tour.hl.classList.remove('tour-hl'); tour.hl = null; } }
+function tourShow() {
+  var steps = TOUR[lang], st = steps[tour.i];
+  $('tour-step').textContent = t('tour_step', { n: tour.i + 1, m: steps.length });
+  $('tour-title').textContent = st.t;
+  $('tour-body').textContent = st.b;
+  $('tour-skip').textContent = t('tour_skip');
+  $('tour-back').textContent = t('tour_back');
+  $('tour-back').disabled = tour.i === 0;
+  $('tour-next').textContent = tour.i === steps.length - 1 ? t('tour_done') : t('tour_next');
+  var dots = $('tour-dots');
+  dots.replaceChildren();
+  steps.forEach(function (_, k) { dots.appendChild(el('i', k === tour.i ? 'on' : '')); });
+  tourClearHl();
+  var tg = tourTarget(st);
+  if (tg) {
+    tg.classList.add('tour-hl');
+    tour.hl = tg;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tg.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+}
+function tourOpen() {
+  tour.i = 0; tour.open = true;
+  $('tour').hidden = false;
+  tourShow();
+  $('tour-next').focus({ preventScroll: true });
+}
+function tourClose() {
+  tour.open = false;
+  $('tour').hidden = true;
+  tourClearHl();
+  $('info-btn').focus({ preventScroll: true });
+}
+function tourStep(d) {
+  var n = tour.i + d, max = TOUR[lang].length;
+  if (n < 0) return;
+  if (n >= max) return tourClose();
+  tour.i = n;
+  tourShow();
+}
+function tourOnLang() {
+  $('info-btn').title = t('info_aria');
+  if (tour.open) tourShow();
+}
+function tourInit() {
+  $('info-btn').addEventListener('click', function () { if (tour.open) tourClose(); else tourOpen(); });
+  $('tour-next').addEventListener('click', function () { tourStep(1); });
+  $('tour-back').addEventListener('click', function () { tourStep(-1); });
+  $('tour-skip').addEventListener('click', tourClose);
+  document.addEventListener('keydown', function (e) {
+    if (!tour.open) return;
+    if (e.key === 'Escape') { e.preventDefault(); return tourClose(); }
+    if ($('tour').contains(document.activeElement) || document.activeElement === document.body) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); tourStep(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); tourStep(-1); }
+    }
+  });
+  tourOnLang();
 }
 
 /* ============ Kategori: chip rekomendasi + kategori kustom ============ */
@@ -1455,6 +1593,8 @@ function init() {
     e.target.value = '';
   });
   $('undo-btn').addEventListener('click', onUndo);
+  $('keep-btn').addEventListener('click', onKeep);
+  tourInit();
   $('lang-btn').addEventListener('click', function () { setLang(lang === 'en' ? 'id' : 'en'); });
   $('theme-btn').addEventListener('click', function () { setTheme(theme === 'dark' ? 'light' : 'dark'); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
