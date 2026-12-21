@@ -22,7 +22,8 @@ Tanggal jatuh tempo saya tersebar: pajak kendaraan di satu tempat, perpanjangan 
 - **Formulir tambah yang tidak memenuhi layar.** Formulir tertutup kalau sudah ada item, dan terbuka kalau daftar masih kosong atau saat kamu mengubah item.
 - **Panduan.** Tombol **i** mengajak kamu keliling halaman dalam 11 langkah, sesuai bahasa yang dipilih. Kalau belum ada data, ada pratinjau yang diberi label jelas.
 - **Konfirmasi.** Menghapus item atau mengimpor file selalu bertanya dulu lewat dialog di dalam halaman, dengan tombol yang aman terpilih lebih dulu.
-- **Cadangan.** Ekspor semuanya ke file JSON dan impor lagi nanti. Impor memeriksa seluruh isi file dan menolaknya kalau ada yang salah.
+- **Cadangan.** Ekspor semuanya ke file JSON dan impor lagi nanti. Impor memeriksa seluruh isi file dan menolaknya kalau ada yang salah. Kalau kamu sudah punya item, kamu memilih **Gabung** atau **Ganti semua**.
+- **Cari dan filter.** Setelah ada 6 item aktif atau lebih, muncul kotak cari dan filter kategori di atas daftar. Pencarian mencocokkan nama dan kategori, tanpa membedakan huruf besar dan kecil. Ini hanya mengubah yang tampil, bukan datamu, dan kembali ke awal saat halaman dimuat ulang.
 - **Selalu terkini.** Sisa hari dihitung ulang saat kamu kembali ke tab dan saat tanggal berganti. Bagian atas halaman menampilkan tanggal hari ini beserta jam yang berjalan, dan tetap terlihat saat menggulir.
 - **Bahasa Indonesia dan Inggris.** Ganti lewat tombol EN/ID di kanan atas, dan pilihanmu diingat. Awalnya bahasa Inggris dengan tema gelap, dan saklar matahari/bulan mengganti tema.
 - **Pemilih tanggal gulir.** Pilih hari, bulan, dan tahun seperti di iPhone: roda mouse, seret, sentuh, atau keyboard (panah, Page Up/Down, Home, End). Tombol **Hari ini** mengembalikan pilihan ke hari ini. Jumlah hari mengikuti bulan dan tahun kabisat, jadi 31 Februari memang tidak bisa dipilih.
@@ -93,7 +94,12 @@ Semuanya berjalan di browser. Tidak ada server, tidak ada analitik, dan halaman 
 | `handled` | opsional `YYYY-MM-DD`, kemunculan terakhir yang sudah ditangani pada item berulang |
 | `archived` | boolean opsional, hanya bermakna jika `repeat` adalah `none` |
 
-Impor mengganti seluruh data yang ada, dan meminta konfirmasi kalau sudah ada data. File di atas 1 MB atau berisi lebih dari 2.000 item ditolak.
+Saat impor dan kamu sudah punya item, kamu memilih:
+
+- **Gabung.** Item yang `id`-nya sudah ada di daftarmu diganti dengan yang di file, meskipun punyamu lebih baru (file cadangan tidak punya waktu ubah untuk dibandingkan). `id` baru ditambahkan, kecuali sudah ada item dengan nama (tanpa membedakan huruf besar dan kecil), tanggal, dan pengulangan yang sama, maka item itu dilewati. Item lain milikmu tetap ada. Kalau hasilnya melebihi 2.000 item, impor dibatalkan.
+- **Ganti semua.** Item yang ada dihapus dan diganti dengan isi file.
+
+Keduanya bisa dibatalkan dengan **Kembalikan** selama halaman belum ditutup. File di atas 1 MB atau berisi lebih dari 2.000 item ditolak.
 
 ## Perlu diketahui
 - **Tidak ada pengingat.** Halaman ini tidak mengirim notifikasi dan tidak menambahkan apa pun ke kalendermu. Hitungannya terlihat saat kamu membukanya.
@@ -101,6 +107,15 @@ Impor mengganti seluruh data yang ada, dan meminta konfirmasi kalau sudah ada da
 - **Satu browser saja.** Tidak ada sinkronisasi antar perangkat. Untuk memindahkan data, pakai ekspor dan impor.
 - **Tidak terenkripsi.** Isi `localStorage` dan file ekspor berupa teks biasa, dan siapa pun yang bisa membuka profil browsermu bisa membacanya. Jangan simpan nomor kartu, kata sandi, atau data sensitif lain di sini.
 - **Keamanan tidak dijamin.** Semua yang kamu ketik atau impor ditampilkan dengan `textContent` (kode tidak pernah memakai `innerHTML`), dan Content Security Policy dipasang lewat meta tag. GitHub Pages tidak bisa mengirim header kustom, jadi aturan yang hanya berlaku lewat header, seperti `frame-ancestors`, tidak berfungsi.
+
+## Tes
+Aturan tanggal, validasi, dan logika gabung impor punya tes otomatis. Tes ini butuh [Node.js](https://nodejs.org) 20 atau lebih baru, hanya untuk pengembangan: halamannya sendiri tetap tidak butuh apa pun.
+
+```bash
+node --test "tests/*.test.js"
+```
+
+Tes membaca skrip langsung dari `index.html`, jadi tidak ada salinan logika kedua yang harus dijaga agar sama. Kalau kamu mengubah skrip, perbarui juga hash di meta tag `Content-Security-Policy`, kalau tidak browser akan memblokir skripnya.
 
 ## Masukan
 Saran dan permintaan fitur sangat diterima. Kirim ke [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).

@@ -22,7 +22,8 @@ My due dates were everywhere: vehicle tax in one place, a document renewal in an
 - **Add form that stays out of the way.** It is collapsed when you already have items, and open when the list is empty or you are editing.
 - **Guided tour.** The **i** button walks you through the page in 11 steps, in your language. Where there is no data yet, it shows a clearly labelled preview.
 - **Confirmations.** Deleting an item or importing a file asks you first, in a dialog inside the page, with the safe button focused by default.
-- **Backup.** Export everything to a JSON file and import it back later. Import checks the whole file first and rejects it if anything is wrong.
+- **Backup.** Export everything to a JSON file and import it back later. Import checks the whole file first and rejects it if anything is wrong. If you already have items, you choose **Merge** or **Replace all**.
+- **Search and filter.** Once you have 6 or more active items, a search box and a category filter appear above the list. Search matches the name and the category, ignoring upper and lower case. This only changes what you see, never your data, and it resets when you reload the page.
 - **Always up to date.** Days are recalculated when you come back to the tab and when midnight passes. The header shows today's date with a live clock and stays visible while you scroll.
 - **English and Indonesian.** Switch with the EN/ID toggle at the top right. Your choice is remembered. It starts in English with the dark theme, and the sun/moon switch changes the theme.
 - **Scroll-wheel date picker.** Pick the day, month and year like on an iPhone: mouse wheel, drag, touch, or the keyboard (arrows, Page Up/Down, Home, End). **Today** resets it. The days follow the month and leap years, so 31 February is simply not available.
@@ -93,7 +94,12 @@ Everything runs in your browser. There is no backend, no analytics, and the page
 | `handled` | optional `YYYY-MM-DD`, the last handled occurrence of a repeating item |
 | `archived` | optional boolean, only meaningful when `repeat` is `none` |
 
-Importing replaces all current data, and asks you to confirm if there is already data. Files over 1 MB or with more than 2,000 items are rejected.
+When you import and already have items, you choose:
+
+- **Merge.** An item whose `id` is already in your list is replaced by the one in the file, even if yours is newer (the backup has no edit time to compare). A new `id` is added, unless an item with the same name (ignoring upper and lower case), date and repeat already exists, in which case it is skipped. Your other items stay. If the result would pass 2,000 items, the import is cancelled.
+- **Replace all.** Your current items are deleted and replaced by the file.
+
+Both can be reversed with **Undo** until you close the page. Files over 1 MB or with more than 2,000 items are rejected.
 
 ## Good to know
 - **No reminders.** The page won't notify you or add anything to your calendar. You see the count when you open it.
@@ -101,6 +107,15 @@ Importing replaces all current data, and asks you to confirm if there is already
 - **One browser at a time.** There is no sync between devices. To move your data, export and import.
 - **Not encrypted.** What's in `localStorage` and in the export file is plain text, and anyone who can open your browser profile can read it. Please don't store card numbers, passwords or other sensitive data here.
 - **No security guarantees.** Everything you type or import is shown with `textContent` (the code never uses `innerHTML`), and a Content Security Policy is set through a meta tag. GitHub Pages can't send custom headers, so header-only rules such as `frame-ancestors` don't apply.
+
+## Tests
+The date rules, validation and merge logic have automated tests. They need [Node.js](https://nodejs.org) 20 or newer, and only for development: the page itself still needs nothing.
+
+```bash
+node --test "tests/*.test.js"
+```
+
+The tests read the script straight from `index.html`, so there is no second copy of the logic to keep in sync. If you edit the script, update the hash in the `Content-Security-Policy` meta tag too, or the browser will block the script.
 
 ## Feedback
 Ideas and requests are welcome. Send them to [mail@ahmad-rohimawan.my.id](mailto:mail@ahmad-rohimawan.my.id).

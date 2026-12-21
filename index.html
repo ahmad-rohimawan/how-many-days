@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UKPFlvmrwlG2qG+pm79yrmb00ecAwhurf2tkwBJdTmQ='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+RcS4h37Iz2LMP8MLMdfWYgPOY5ZAC36AFB51gGmaUw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#303030">
 <title>How Many Days?</title>
@@ -157,7 +157,7 @@
   dialog.confirm::backdrop { background: rgba(0,0,0,.55); }
   dialog.confirm h3 { margin: 0 0 8px; font-size: 18px; }
   dialog.confirm p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
-  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   /* Panduan (tur) */
   .tour-hl { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 14px; transition: outline-color .2s; }
   .tour { position: fixed; z-index: 60; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
@@ -227,6 +227,11 @@
   .list-head h2 { margin: 0; }
   .list-tools { display: flex; align-items: baseline; gap: 14px; }
   .count-total { color: var(--muted); font-size: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+  .filters input { flex: 1 1 220px; width: auto; }
+  .filters select { flex: 0 1 220px; width: auto; }
+  .filters[hidden] { display: none; }
+  @media (max-width: 560px) { .filters select { flex: 1 1 100%; } }
   ul.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .event-card { padding: 16px 18px; border-left: 4px solid var(--accent); }
   .event-card.overdue { border-left-color: var(--warn); }
@@ -347,6 +352,10 @@
     <h2 data-i18n="h_events">Item</h2>
     <span class="list-tools"><button type="button" class="link-btn" id="undo-btn" hidden></button><button type="button" class="link-btn" id="keep-btn" hidden></button><span class="count-total" id="count-total"></span></span>
   </div>
+  <div class="filters" id="filters" role="search" hidden>
+    <input type="search" id="q" maxlength="80" autocomplete="off" data-i18n-ph="ph_search" data-i18n-aria="search_aria" placeholder="Cari nama atau kategori" aria-label="Cari item">
+    <select id="f-filter" data-i18n-aria="filter_aria" aria-label="Filter kategori"></select>
+  </div>
   <div id="list-root"></div>
 
   <details class="archive" id="archive" hidden>
@@ -356,7 +365,7 @@
 
   <section class="panel" aria-labelledby="backup-title" style="margin-top:28px">
     <h2 id="backup-title" data-i18n="backup_title">Cadangan Data Saya</h2>
-    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.</p>
+    <p class="hint" style="margin-bottom:12px" data-i18n="backup_hint">Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Saat impor, kamu bisa menggabungkan isi file dengan data yang ada atau menggantinya seluruhnya.</p>
     <div class="backup-actions">
       <button type="button" class="btn" id="btn-export" data-i18n="btn_export">Ekspor ke JSON</button>
       <button type="button" class="btn" id="btn-import" data-i18n="btn_import">Impor dari JSON</button>
@@ -375,6 +384,7 @@
   <p id="confirm-text"></p>
   <div class="confirm-actions">
     <button type="button" class="btn small" id="confirm-ok"></button>
+    <button type="button" class="btn small danger" id="confirm-alt" hidden></button>
     <button type="button" class="btn small" id="confirm-no"></button>
   </div>
 </dialog>
@@ -425,6 +435,16 @@ function catLabel(v) {
   }
   return v;
 }
+// Kunci kategori yang tidak bergantung bahasa, dipakai untuk filter.
+function catKey(v) {
+  if (!v) return '';
+  var lv = String(v).toLowerCase(), i;
+  for (var k in CATS.old) { if (k.toLowerCase() === lv) { lv = CATS.old[k].toLowerCase(); break; } }
+  for (i = 0; i < CATS.id.length; i++) {
+    if (CATS.id[i].toLowerCase() === lv || CATS.en[i].toLowerCase() === lv) return CATS.id[i].toLowerCase();
+  }
+  return lv;
+}
 var DAYS = {
   id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -461,7 +481,7 @@ var I18N = {
     rel_today: 'Hari ini', rel_tomorrow: 'Besok', rel_left: '{n} hari lagi', rel_over: 'Terlewat {n} hari', rel_over1: 'Terlewat {n} hari',
     cd_left_unit: ' hari lagi', cd_over_pre: 'Terlewat ', cd_over_suf: ' hari', cd_over_suf1: ' hari',
     backup_title: 'Cadangan Data Saya',
-    backup_hint: 'Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Impor mengganti seluruh data di browser ini dengan isi file cadangan.',
+    backup_hint: 'Ekspor menyimpan semua item ke file JSON (teks biasa, simpan di tempat yang aman). Saat impor, kamu bisa menggabungkan isi file dengan data yang ada atau menggantinya seluruhnya.',
     btn_export: 'Ekspor ke JSON', btn_import: 'Impor dari JSON', file_aria: 'Pilih file cadangan JSON',
     m_name_req: 'Nama item wajib diisi.',
     m_name_long: 'Nama item maksimal {max} karakter.',
@@ -494,6 +514,12 @@ var I18N = {
     i_cancelled: 'Impor dibatalkan.',
     i_confirm: 'Impor akan mengganti {cur} item yang ada dengan {n} item dari file. Lanjutkan?',
     i_ok: '{n} item berhasil diimpor.',
+    btn_merge: 'Gabung', btn_replace: 'Ganti semua',
+    i_confirm_merge: 'Kamu punya {cur} item dan file berisi {n} item. Gabung menambah item baru, dan item dengan id yang sama diperbarui dari file. Ganti semua menghapus {cur} item yang ada.',
+    i_merged: 'Digabung: {added} baru, {updated} diperbarui, {same} tidak berubah, {dup} dilewati karena sama dengan item yang ada.',
+    i_mergemany: 'Hasil gabungan melebihi {max} item, jadi impor dibatalkan.',
+    ph_search: 'Cari nama atau kategori', search_aria: 'Cari item', filter_aria: 'Filter kategori', filter_all: 'Semua kategori',
+    count_filtered: '{n} dari {m} item', no_match: 'Tidak ada item yang cocok.', filter_clear: 'Hapus filter',
     e_notobj: 'bukan objek',
     e_id: 'id tidak valid',
     e_nametype: 'nama harus teks',
@@ -539,7 +565,7 @@ var I18N = {
     rel_today: 'Today', rel_tomorrow: 'Tomorrow', rel_left: '{n} days left', rel_over: 'Overdue by {n} days', rel_over1: 'Overdue by {n} day',
     cd_left_unit: ' days left', cd_over_pre: 'Overdue by ', cd_over_suf: ' days', cd_over_suf1: ' day',
     backup_title: 'My Backup',
-    backup_hint: 'Export saves all items to a JSON file (plain text, keep it somewhere safe). Import replaces all data in this browser with the contents of a backup file.',
+    backup_hint: 'Export saves all items to a JSON file (plain text, keep it somewhere safe). When importing, you can merge the file into your existing data or replace it entirely.',
     btn_export: 'Export to JSON', btn_import: 'Import from JSON', file_aria: 'Choose a JSON backup file',
     m_name_req: 'Item name is required.',
     m_name_long: 'Item name must be at most {max} characters.',
@@ -572,6 +598,12 @@ var I18N = {
     i_cancelled: 'Import cancelled.',
     i_confirm: 'Import will replace the {cur} existing items with {n} items from the file. Continue?',
     i_ok: '{n} items imported successfully.',
+    btn_merge: 'Merge', btn_replace: 'Replace all',
+    i_confirm_merge: 'You have {cur} items and the file has {n}. Merge adds new items, and items with the same id are updated from the file. Replace all deletes your {cur} existing items.',
+    i_merged: 'Merged: {added} new, {updated} updated, {same} unchanged, {dup} skipped as the same as an existing item.',
+    i_mergemany: 'The merged result would exceed {max} items, so the import was cancelled.',
+    ph_search: 'Search name or category', search_aria: 'Search items', filter_aria: 'Filter by category', filter_all: 'All categories',
+    count_filtered: '{n} of {m} items', no_match: 'No items match.', filter_clear: 'Clear filters',
     e_notobj: 'not an object',
     e_id: 'invalid id',
     e_nametype: 'name must be text',
@@ -763,7 +795,8 @@ function newId() {
 }
 
 /* ============ State & DOM helpers ============ */
-var state = { events: [], editingId: null, sig: '', undo: [] };
+var state = { events: [], editingId: null, sig: '', undo: [], q: '', cat: '' };
+var FILTER_MIN = 6; // kolom cari baru muncul jika item aktif sudah sebanyak ini
 var UNDO_MAX = 30;
 var $ = function (id) { return document.getElementById(id); };
 
@@ -885,6 +918,19 @@ function render() {
   });
   active.sort(function (a, b) { return a.info.n - b.info.n || a.ev.name.localeCompare(b.ev.name, lang); });
 
+  // Pencarian dan filter kategori (hanya tampilan, data tidak berubah)
+  var total = active.length;
+  var catOpts = {};
+  active.forEach(function (it) {
+    var c = it.ev.category;
+    if (c && !catOpts[catKey(c)]) catOpts[catKey(c)] = catLabel(c);
+  });
+  if (state.cat && !catOpts[state.cat]) state.cat = '';
+  if (!total) { state.q = ''; state.cat = ''; $('q').value = ''; }
+  var filtering = state.q.trim() !== '' || state.cat !== '';
+  buildFilters(total, catOpts, filtering);
+  if (filtering) active = active.filter(function (it) { return matchesFilter(it.ev); });
+
   // Saran kategori dari kategori yang pernah dipakai
   var cats = {}, dl = $('cat-list');
   state.events.forEach(function (ev) { if (ev.category) cats[catLabel(ev.category)] = true; });
@@ -897,13 +943,19 @@ function render() {
 
   var root = $('list-root');
   root.replaceChildren();
-  $('count-total').textContent = active.length ? t(active.length === 1 ? 'count1' : 'count', { n: active.length }) : '';
+  $('count-total').textContent = !active.length ? '' : filtering ? t('count_filtered', { n: active.length, m: total })
+    : t(active.length === 1 ? 'count1' : 'count', { n: active.length });
 
-  if (!active.length) {
+  if (!total) {
     var empty = el('div', 'card empty');
     empty.appendChild(el('p', null, t('empty_title')));
     empty.appendChild(el('p', 'hint', t(archived.length ? 'empty_archived' : 'empty_hint')));
     root.appendChild(empty);
+  } else if (!active.length) {
+    var none = el('div', 'card empty');
+    none.appendChild(el('p', null, t('no_match')));
+    none.appendChild(button(t('filter_clear'), '', clearFilters));
+    root.appendChild(none);
   } else {
     var ul = el('ul', 'events');
     active.forEach(function (it) { ul.appendChild(buildCard(it)); });
@@ -920,7 +972,32 @@ function render() {
 }
 
 function signature() {
-  return lang + '|' + toISO(todayParts()) + '|' + JSON.stringify(state.events);
+  return lang + '|' + toISO(todayParts()) + '|' + state.q + '|' + state.cat + '|' + JSON.stringify(state.events);
+}
+
+function matchesFilter(ev) {
+  if (state.cat && catKey(ev.category) !== state.cat) return false;
+  var q = state.q.trim().toLowerCase();
+  if (!q) return true;
+  return ev.name.toLowerCase().indexOf(q) !== -1 ||
+    (ev.category && (catLabel(ev.category).toLowerCase().indexOf(q) !== -1 || ev.category.toLowerCase().indexOf(q) !== -1));
+}
+function buildFilters(total, catOpts, filtering) {
+  $('filters').hidden = !(total >= FILTER_MIN || filtering);
+  var sel = $('f-filter'), keys = Object.keys(catOpts);
+  sel.replaceChildren();
+  var all = document.createElement('option'); all.value = ''; all.textContent = t('filter_all'); sel.appendChild(all);
+  keys.sort(function (a, b) { return catOpts[a].localeCompare(catOpts[b], lang); }).forEach(function (k) {
+    var o = document.createElement('option'); o.value = k; o.textContent = catOpts[k]; sel.appendChild(o);
+  });
+  sel.value = state.cat;
+  sel.hidden = keys.length === 0;
+}
+function clearFilters() {
+  state.q = ''; state.cat = '';
+  $('q').value = '';
+  render();
+  $('q').focus();
 }
 
 function button(label, cls, onClick) {
@@ -1580,21 +1657,23 @@ function onRestore(id) {
 }
 
 // Dialog konfirmasi milik aplikasi (pengganti window.confirm, yang judulnya memakai nama situs).
-function askConfirm(text, okLabel, danger, onOk, onCancel) {
-  var d = $('confirm-dlg'), ok = $('confirm-ok'), no = $('confirm-no');
+function askConfirm(text, okLabel, danger, onOk, onCancel, alt) {
+  var d = $('confirm-dlg'), ok = $('confirm-ok'), no = $('confirm-no'), altB = $('confirm-alt');
   $('confirm-title').textContent = t('confirm_title');
   $('confirm-text').textContent = text;
   ok.textContent = okLabel;
   ok.className = 'btn small ' + (danger ? 'danger' : 'primary');
   no.textContent = t('btn_cancel');
+  altB.hidden = !alt;
+  if (alt) { altB.textContent = alt.label; altB.onclick = function () { d.close('alt'); }; }
   d.returnValue = '';
   ok.onclick = function () { d.close('ok'); };
   no.onclick = function () { d.close('no'); };
   d.onclick = function (e) { if (e.target === d) d.close('no'); };
   d.onclose = function () {
-    var yes = d.returnValue === 'ok';
+    var r = d.returnValue;
     d.onclose = null;
-    if (yes) onOk(); else if (onCancel) onCancel();
+    if (r === 'ok') onOk(); else if (r === 'alt' && alt) alt.fn(); else if (onCancel) onCancel();
   };
   d.showModal();
   no.focus();
@@ -1647,6 +1726,27 @@ function parseImport(text) {
   return { ok: true, events: out };
 }
 
+// Menggabungkan item file ke data yang ada. Id sama: item dari file menggantikan.
+// Id baru tetapi nama, tanggal, dan pengulangan sama dengan item yang ada: dilewati.
+function dupKey(ev) { return ev.name.toLowerCase() + '|' + ev.date + '|' + ev.repeat; }
+function mergeEvents(current, incoming) {
+  var list = current.slice(), byId = new Map(), keys = new Set();
+  var r = { added: 0, updated: 0, same: 0, dup: 0 };
+  list.forEach(function (e, i) { byId.set(e.id, i); keys.add(dupKey(e)); });
+  incoming.forEach(function (inc) {
+    if (byId.has(inc.id)) {
+      var i = byId.get(inc.id);
+      if (JSON.stringify(list[i]) === JSON.stringify(inc)) r.same++;
+      else { list[i] = inc; keys.add(dupKey(inc)); r.updated++; }
+      return;
+    }
+    if (keys.has(dupKey(inc))) { r.dup++; return; }
+    byId.set(inc.id, list.length); keys.add(dupKey(inc)); list.push(inc); r.added++;
+  });
+  r.list = list;
+  return r;
+}
+
 function onImportFile(file) {
   var msg = $('backup-msg');
   if (!file) return;
@@ -1657,6 +1757,17 @@ function onImportFile(file) {
     var res = parseImport(String(reader.result));
     if (!res.ok) return setMsg(msg, t('i_prefix') + res.error, 'err');
     var current = loadEvents().length;
+    function applyMerge() {
+      var cur = loadEvents(), m = mergeEvents(cur, res.events);
+      if (m.list.length > MAX_EVENTS) return setMsg(msg, t('i_prefix') + t('i_mergemany', { max: MAX_EVENTS }), 'err');
+      var snap = JSON.stringify(cur);
+      if (!saveEvents(m.list)) return setMsg(msg, t('m_savefail'), 'err');
+      pushUndo(snap);
+      state.events = m.list;
+      resetForm();
+      render();
+      setMsg(msg, t('i_merged', m), 'ok');
+    }
     function apply() {
       var before = JSON.stringify(state.events);
       if (!saveEvents(res.events)) return setMsg(msg, t('m_savefail'), 'err');
@@ -1667,8 +1778,9 @@ function onImportFile(file) {
       setMsg(msg, t('i_ok', { n: res.events.length }), 'ok');
     }
     if (current > 0) {
-      askConfirm(t('i_confirm', { cur: current, n: res.events.length }), t('confirm_import'), true, apply,
-        function () { setMsg(msg, t('i_cancelled'), ''); });
+      askConfirm(t('i_confirm_merge', { cur: current, n: res.events.length }), t('btn_merge'), false, applyMerge,
+        function () { setMsg(msg, t('i_cancelled'), ''); },
+        { label: t('btn_replace'), fn: apply });
     } else {
       apply();
     }
@@ -1694,6 +1806,8 @@ function init() {
     e.target.value = '';
   });
   $('form-toggle').addEventListener('click', function () { setFormOpen(!formOpen(), true); });
+  $('q').addEventListener('input', function () { state.q = this.value; render(); });
+  $('f-filter').addEventListener('change', function () { state.cat = this.value; render(); });
   $('undo-btn').addEventListener('click', onUndo);
   $('keep-btn').addEventListener('click', onKeep);
   tourInit();
