@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+RcS4h37Iz2LMP8MLMdfWYgPOY5ZAC36AFB51gGmaUw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-08WYDxyYgihGGs3XTGVDBA7Hh/RsdzedtDqrn1hM0xs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#303030">
 <title>How Many Days?</title>
@@ -156,7 +156,7 @@
   dialog.confirm { border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); padding: 20px 22px 16px; width: min(400px, calc(100vw - 32px)); box-shadow: 0 16px 48px rgba(0,0,0,.5); }
   dialog.confirm::backdrop { background: rgba(0,0,0,.55); }
   dialog.confirm h3 { margin: 0 0 8px; font-size: 18px; }
-  dialog.confirm p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  dialog.confirm p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
   .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   /* Panduan (tur) */
   .tour-hl { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 14px; transition: outline-color .2s; }
@@ -515,7 +515,7 @@ var I18N = {
     i_confirm: 'Impor akan mengganti {cur} item yang ada dengan {n} item dari file. Lanjutkan?',
     i_ok: '{n} item berhasil diimpor.',
     btn_merge: 'Gabung', btn_replace: 'Ganti semua',
-    i_confirm_merge: 'Kamu punya {cur} item dan file berisi {n} item. Gabung menambah item baru, dan item dengan id yang sama diperbarui dari file. Ganti semua menghapus {cur} item yang ada.',
+    i_confirm_merge: 'Item sekarang: {cur}. Item di file: {n}.\n\nGabung: tambah item baru, perbarui item dengan id sama.\nGanti semua: hapus semua item sekarang.',
     i_merged: 'Digabung: {added} baru, {updated} diperbarui, {same} tidak berubah, {dup} dilewati karena sama dengan item yang ada.',
     i_mergemany: 'Hasil gabungan melebihi {max} item, jadi impor dibatalkan.',
     ph_search: 'Cari nama atau kategori', search_aria: 'Cari item', filter_aria: 'Filter kategori', filter_all: 'Semua kategori',
@@ -599,7 +599,7 @@ var I18N = {
     i_confirm: 'Import will replace the {cur} existing items with {n} items from the file. Continue?',
     i_ok: '{n} items imported successfully.',
     btn_merge: 'Merge', btn_replace: 'Replace all',
-    i_confirm_merge: 'You have {cur} items and the file has {n}. Merge adds new items, and items with the same id are updated from the file. Replace all deletes your {cur} existing items.',
+    i_confirm_merge: 'Items now: {cur}. Items in the file: {n}.\n\nMerge: add new items, update items with the same id.\nReplace all: delete all items you have now.',
     i_merged: 'Merged: {added} new, {updated} updated, {same} unchanged, {dup} skipped as the same as an existing item.',
     i_mergemany: 'The merged result would exceed {max} items, so the import was cancelled.',
     ph_search: 'Search name or category', search_aria: 'Search items', filter_aria: 'Filter by category', filter_all: 'All categories',
